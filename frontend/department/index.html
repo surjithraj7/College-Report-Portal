@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVoice · Department Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f6f8fc;--bg2:#ffffff;--bg3:#eef1f8;
+  --teal:#0f766e;--teal2:#14b8a6;--teal3:#99f6e4;
+  --navy:#1e3a5f;--text:#1a2035;--text2:#5a6a85;--text3:#99aabb;
+  --border:#dde4f0;--border2:#c5d0e8;
+  --gold:#b45309;--red:#dc2626;--green:#059669;
+  --warn:#f59e0b;--r:12px;--r2:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;min-height:100vh}
+h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+
+/* Login */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f766e 100%)}
+.login-wrap{display:flex;gap:0;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,0.4);max-width:820px;width:100%;margin:20px}
+.login-l{background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);padding:48px 40px;flex:1;color:white;display:flex;flex-direction:column;justify-content:space-between}
+.login-l h1{font-size:28px;line-height:1.3;margin-bottom:12px}
+.login-l p{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7}
+.privacy-notice{background:rgba(20,184,166,0.12);border:1px solid rgba(20,184,166,0.25);border-radius:10px;padding:16px;margin-top:24px}
+.pn-title{font-size:12px;font-weight:600;color:var(--teal2);margin-bottom:6px}
+.pn-text{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.6}
+.login-r{background:var(--bg2);padding:48px 40px;width:360px;flex-shrink:0}
+.login-r h2{font-size:22px;margin-bottom:4px}
+.login-r p{font-size:13px;color:var(--text2);margin-bottom:28px}
+.form-group{margin-bottom:16px}
+label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:6px}
+input,select{width:100%;padding:11px 14px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r2);color:var(--text);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color 0.2s;appearance:none}
+input:focus,select:focus{border-color:var(--teal);background:white}
+.btn-login{width:100%;padding:13px;background:var(--teal);color:white;border:none;border-radius:var(--r2);font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s}
+.btn-login:hover{background:var(--teal2)}
+.cred-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;margin-top:16px;font-size:11px;color:var(--text2)}
+.cred-box strong{color:var(--text)}
+.err{color:var(--red);font-size:12px;margin-top:8px;display:none}
+.err.show{display:block}
+
+/* App */
+#appScreen{display:none;min-height:100vh;flex-direction:row}
+.sidebar{width:220px;background:var(--navy);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0}
+.sb-logo{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sb-logo h2{font-size:16px;color:white;font-weight:700}
+.sb-logo span{font-size:11px;color:rgba(255,255,255,0.4)}
+.dept-tag{display:inline-block;background:var(--teal);color:white;font-size:10px;padding:2px 8px;border-radius:4px;margin-top:6px;font-weight:600;letter-spacing:0.06em}
+.sb-nav{flex:1;padding:14px 8px}
+.sb-section{font-size:9px;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.12em;padding:10px 8px 6px;margin-top:6px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:2px;transition:all 0.15s;border:none;background:transparent;width:100%;text-align:left;font-family:'Plus Jakarta Sans',sans-serif}
+.sb-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85)}
+.sb-item.active{background:rgba(20,184,166,0.2);color:white;border-left:2px solid var(--teal2)}
+.sb-item svg{width:15px;height:15px;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--red);color:white;font-size:9px;padding:1px 6px;border-radius:999px;font-weight:600}
+.sb-footer{padding:14px;border-top:1px solid rgba(255,255,255,0.08)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px}
+.sb-avatar{width:32px;height:32px;border-radius:8px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.sb-user-info p{font-size:12px;color:white;font-weight:500}
+.sb-user-info span{font-size:10px;color:rgba(255,255,255,0.4)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--bg2);border-bottom:1.5px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
+.topbar h3{font-size:15px;font-weight:600;flex:1}
+.tb-btn{padding:8px 16px;border-radius:var(--r2);font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--text2);transition:all 0.15s;font-family:'Plus Jakarta Sans',sans-serif}
+.tb-btn:hover{border-color:var(--teal);color:var(--teal)}
+.tb-btn.teal{background:var(--teal);border-color:var(--teal);color:white}
+.tb-btn.teal:hover{background:var(--teal2)}
+
+.content{flex:1;padding:24px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+
+/* Privacy Banner */
+.privacy-banner{background:rgba(20,184,166,0.06);border:1.5px solid rgba(20,184,166,0.2);border-radius:var(--r);padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.pban-icon{width:36px;height:36px;background:rgba(20,184,166,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pban-text p{font-size:13px;font-weight:600;color:var(--teal)}
+.pban-text span{font-size:11px;color:var(--text2)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:16px}
+.stat-left{width:4px;position:absolute;left:0;top:0;bottom:0;border-radius:var(--r) 0 0 var(--r)}
+.stat-n{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat-l{font-size:10px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:0.07em}
+
+/* Cards */
+.card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.card-head{padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:600;flex:1}
+
+/* Complaint rows */
+.cr{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;display:flex;gap:14px;align-items:flex-start}
+.cr:hover{border-color:var(--teal2);box-shadow:0 2px 8px rgba(20,184,166,0.08)}
+.cr-pri{width:4px;border-radius:4px;align-self:stretch;flex-shrink:0;min-height:50px}
+.cr-body{flex:1;min-width:0}
+.cr-num{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-bottom:3px}
+.cr-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.cr-meta{font-size:11px;color:var(--text2)}
+.cr-right{text-align:right;flex-shrink:0}
+.badge{font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.b-sub{background:#fef3c7;color:#92400e}
+.b-rev{background:#dbeafe;color:#1e40af}
+.b-prog{background:#fff7ed;color:#9a3412}
+.b-res{background:#dcfce7;color:#166534}
+.b-rej{background:#fee2e2;color:#991b1b}
+.b-low{background:#f0fdf4;color:#166534}.b-med{background:#eff6ff;color:#1d4ed8}
+.b-high{background:#fffbeb;color:#92400e}.b-crit{background:#fef2f2;color:#991b1b}
+.pri-crit{background:#dc2626}.pri-high{background:#f59e0b}
+.pri-med{background:#3b82f6}.pri-low{background:#10b981}
+
+/* Filter row */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+select.filter{padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r2);background:var(--bg2);font-size:12px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none}
+select.filter:focus{border-color:var(--teal)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-close{background:transparent;border:none;cursor:pointer;color:var(--text2);font-size:22px}
+.df{margin-bottom:12px}
+.df label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);display:block;margin-bottom:3px}
+.df p{font-size:13px;color:var(--text)}
+.update-box{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r2);padding:14px;margin-top:14px}
+.update-box h4{font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em}
+textarea.modal-ta{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;resize:vertical;min-height:80px;outline:none;background:var(--bg2);margin-top:8px}
+textarea.modal-ta:focus{border-color:var(--teal)}
+.tl-item{display:flex;gap:12px;padding:10px 0;border-left:1.5px solid var(--border);padding-left:16px;position:relative;margin-left:7px}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);position:absolute;left:-5.5px;top:13px;border:2px solid var(--bg2)}
+.tl-t{font-size:12px;color:var(--text2)}.tl-d{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);border-radius:10px;padding:12px 18px;font-size:13px;color:white;display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Privacy badge */
+.privacy-chip{background:rgba(20,184,166,0.08);border:1px solid rgba(20,184,166,0.2);border-radius:999px;padding:3px 10px;font-size:10px;color:var(--teal);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+
+/* Empty */
+.empty{text-align:center;padding:40px;color:var(--text3)}
+.empty svg{width:40px;height:40px;opacity:0.3;margin-bottom:8px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active{animation:fadeIn 0.2s ease}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-l">
+      <div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:20px">Department Portal</div>
+        <h1>Manage Assigned Complaints</h1>
+        <p>Review, action, and resolve complaints assigned to your department by the administration team.</p>
+        <div class="privacy-notice">
+          <div class="pn-title">🔒 Student Privacy Guaranteed</div>
+          <div class="pn-text">You will <strong style="color:white">never</strong> see the student's name, email, or ID. Complaints appear without any identity information. This ensures unbiased, fair resolution of all issues.</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.2)">EduVoice · Complaint Management System</div>
+    </div>
+    <div class="login-r">
+      <h2>Department Login</h2>
+      <p>Sign in with your department credentials</p>
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" value="cs@college.edu" placeholder="dept@college.edu"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" value="dept123" placeholder="Department password"></div>
+      <div id="loginErr" class="err"></div>
+      <button class="btn-login" onclick="doLogin()">Sign In</button>
+      <div class="cred-box">
+        <strong>Demo credentials:</strong><br>
+        cs@college.edu / dept123 (CS Dept)<br>
+        hostel@college.edu / dept123 (Hostel)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="appScreen" style="display:flex">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <h2>EduVoice</h2>
+      <span>Complaint Portal</span><br>
+      <span class="dept-tag" id="deptTag">DEPT</span>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <button class="sb-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="sb-item" onclick="showPage('complaints',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Complaints
+        <span class="sb-badge" id="pendingBadge">—</span>
+      </button>
+      <button class="sb-item" onclick="showPage('resolved',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Resolved
+      </button>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="deptAvatar">CS</div>
+        <div class="sb-user-info"><p id="sbName">Dept Head</p><span id="sbDept">Department</span></div>
+      </div>
+      <button onclick="logout()" style="width:100%;margin-top:8px;padding:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;color:rgba(255,255,255,0.35);font-size:11px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h3 id="pageTitle">Dashboard</h3>
+      <span class="privacy-chip">🔒 Student identity hidden</span>
+      <button class="tb-btn" onclick="loadCurrentPage()">↺ Refresh</button>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="privacy-banner">
+          <div class="pban-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div class="pban-text">
+            <p>Privacy Mode Active</p>
+            <span>Student names, emails and roll numbers are hidden. You only see complaint content and AI analysis.</span>
+          </div>
+        </div>
+        <div class="stats" id="dashStats"></div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Pending Complaints (Anonymous)</span></div>
+          <div id="pendingList" style="padding:0 16px 16px"></div>
+        </div>
+      </div>
+
+      <!-- COMPLAINTS -->
+      <div class="page" id="page-complaints">
+        <div class="filter-row">
+          <select class="filter" onchange="filterStatus(this.value)">
+            <option value="">All Status</option>
+            <option>Submitted</option><option>Under Review</option><option>In Progress</option>
+          </select>
+          <select class="filter" onchange="filterPriority(this.value)">
+            <option value="">All Priority</option>
+            <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+          </select>
+        </div>
+        <div id="complaintsList"></div>
+      </div>
+
+      <!-- RESOLVED -->
+      <div class="page" id="page-resolved">
+        <div id="resolvedList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 style="font-size:15px">Complaint Details</h3>
+        <span class="privacy-chip" style="margin-top:4px;display:inline-flex">🔒 Identity hidden</span>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let token = localStorage.getItem('dept_token');
+let currentUser = JSON.parse(localStorage.getItem('dept_user') || 'null');
+let allComplaints = [];
+let currentFilter = { status: '', priority: '' };
+
+if (token && currentUser?.role === 'department') showApp();
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  try {
+    const res = await fetch(`${API}/auth/login`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass, role: 'department' }) });
+    const data = await res.json();
+    if (!res.ok) { showErr(err, data.error); return; }
+    token = data.token; currentUser = data.user;
+    localStorage.setItem('dept_token', token);
+    localStorage.setItem('dept_user', JSON.stringify(currentUser));
+    showApp();
+  } catch(e) {
+    // Demo mode
+    const deptMap = {
+      'cs@college.edu': { dept_name: 'Computer Science', dept_code: 'CS', department_id: 1 },
+      'ec@college.edu': { dept_name: 'Electronics & Communication', dept_code: 'EC', department_id: 2 },
+      'hostel@college.edu': { dept_name: 'Hostel Management', dept_code: 'HOSTEL', department_id: 6 },
+      'admin.dept@college.edu': { dept_name: 'Administration', dept_code: 'ADMIN', department_id: 5 },
+    };
+    const deptInfo = deptMap[email];
+    if (deptInfo && pass === 'dept123') {
+      token = 'demo'; currentUser = { id: 2, name: 'Dept Head', email, role: 'department', ...deptInfo };
+      localStorage.setItem('dept_token', token);
+      localStorage.setItem('dept_user', JSON.stringify(currentUser));
+      showApp();
+    } else showErr(err, 'Backend not running. Use: cs@college.edu / dept123');
+  }
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'flex';
+  document.getElementById('sbName').textContent = currentUser?.name || 'Dept Head';
+  document.getElementById('sbDept').textContent = currentUser?.dept_name || 'Department';
+  document.getElementById('deptTag').textContent = currentUser?.dept_code || 'DEPT';
+  const code = currentUser?.dept_code || 'D';
+  document.getElementById('deptAvatar').textContent = code.slice(0, 2);
+  loadDashboard();
+}
+
+function logout() { localStorage.removeItem('dept_token'); localStorage.removeItem('dept_user'); location.reload(); }
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard: 'Department Dashboard', complaints: 'Assigned Complaints', resolved: 'Resolved Complaints' };
+  document.getElementById('pageTitle').textContent = titles[id] || id;
+  if (id === 'complaints') loadComplaints();
+  if (id === 'resolved') loadResolved();
+}
+
+function loadCurrentPage() {
+  const active = document.querySelector('.page.active');
+  if (active.id === 'page-dashboard') loadDashboard();
+  if (active.id === 'page-complaints') loadComplaints();
+  if (active.id === 'page-resolved') loadResolved();
+}
+
+async function loadDashboard() {
+  try {
+    const res = await apiFetch('/department/dashboard');
+    const data = await res.json();
+    const s = data.stats;
+    document.getElementById('pendingBadge').textContent = s.pending;
+    document.getElementById('dashStats').innerHTML = [
+      { n: s.total, l: 'Total Assigned', c: '#1e3a5f' },
+      { n: s.pending, l: 'Pending', c: '#b45309' },
+      { n: s.in_progress, l: 'In Progress', c: '#d97706' },
+      { n: s.resolved, l: 'Resolved', c: '#059669' },
+    ].map(x => `<div class="stat" style="position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${x.c};border-radius:var(--r) 0 0 var(--r)"></div><div style="padding-left:8px"><div class="stat-n" style="color:${x.c}">${x.n}</div><div class="stat-l">${x.l}</div></div></div>`).join('');
+    loadPending();
+  } catch(e) {
+    document.getElementById('dashStats').innerHTML = [
+      { n: 3, l: 'Total', c: '#1e3a5f' }, { n: 2, l: 'Pending', c: '#b45309' },
+      { n: 1, l: 'In Progress', c: '#d97706' }, { n: 0, l: 'Resolved', c: '#059669' },
+    ].map(x => `<div class="stat" style="position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${x.c};border-radius:var(--r) 0 0 var(--r)"></div><div style="padding-left:8px"><div class="stat-n" style="color:${x.c}">${x.n}</div><div class="stat-l">${x.l}</div></div></div>`).join('');
+    loadPending();
+  }
+}
+
+async function loadPending() {
+  const el = document.getElementById('pendingList');
+  try {
+    const res = await apiFetch('/department/complaints?status=Under Review');
+    const complaints = await res.json();
+    if (!complaints.length) { el.innerHTML = '<div class="empty"><p>No pending complaints.</p></div>'; return; }
+    el.innerHTML = complaints.slice(0, 5).map(c => complaintCard(c)).join('');
+  } catch(e) { el.innerHTML = demoComplaints().filter(c => c.status !== 'Resolved').slice(0, 3).map(c => complaintCard(c)).join(''); }
+}
+
+async function loadComplaints() {
+  try {
+    const res = await apiFetch('/department/complaints');
+    allComplaints = await res.json();
+    renderList();
+  } catch(e) { allComplaints = demoComplaints(); renderList(); }
+}
+
+async function loadResolved() {
+  try {
+    const res = await apiFetch('/department/complaints?status=Resolved');
+    const resolved = await res.json();
+    document.getElementById('resolvedList').innerHTML = resolved.length
+      ? resolved.map(c => complaintCard(c)).join('')
+      : '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p>No resolved complaints yet.</p></div>';
+  } catch(e) { document.getElementById('resolvedList').innerHTML = demoComplaints().filter(c => c.status === 'Resolved').map(c => complaintCard(c)).join('') || '<div class="empty"><p>None yet.</p></div>'; }
+}
+
+function renderList() {
+  let list = allComplaints;
+  if (currentFilter.status) list = list.filter(c => c.status === currentFilter.status);
+  if (currentFilter.priority) list = list.filter(c => c.priority === currentFilter.priority);
+  document.getElementById('complaintsList').innerHTML = list.length ? list.map(c => complaintCard(c)).join('') : '<div class="empty"><p>No complaints match the filter.</p></div>';
+}
+
+function filterStatus(v) { currentFilter.status = v; renderList(); }
+function filterPriority(v) { currentFilter.priority = v; renderList(); }
+
+function complaintCard(c) {
+  const priCol = { 'Critical': '#dc2626', 'High': '#f59e0b', 'Medium': '#3b82f6', 'Low': '#10b981' }[c.priority] || '#6b7280';
+  const statusCls = { 'Submitted': 'b-sub', 'Under Review': 'b-rev', 'In Progress': 'b-prog', 'Resolved': 'b-res', 'Rejected': 'b-rej' }[c.status] || 'b-sub';
+  return `<div class="cr" onclick="openDetail(${c.id})">
+    <div class="cr-pri" style="background:${priCol}"></div>
+    <div class="cr-body">
+      <div class="cr-num">${c.complaint_no}</div>
+      <div class="cr-title">${c.title}</div>
+      <div class="cr-meta">${c.category} · ${c.created_at?.slice(0,10) || c.date}
+        <span style="color:var(--teal);font-size:10px;margin-left:8px">🔒 ${c.submitted_by || 'Student (identity hidden)'}</span>
+      </div>
+    </div>
+    <div class="cr-right">
+      <span class="badge ${statusCls}">${c.status}</span><br>
+      <span style="font-size:10px;color:${priCol};font-weight:600;margin-top:4px;display:block">${c.priority}</span>
+    </div>
+  </div>`;
+}
+
+async function openDetail(id) {
+  document.getElementById('detailModal').classList.add('open');
+  document.getElementById('modalBody').innerHTML = '<div style="padding:20px;color:var(--text2)">Loading...</div>';
+  try {
+    const res = await apiFetch('/department/complaints/' + id);
+    const c = await res.json();
+    document.getElementById('modalBody').innerHTML = `
+      <div style="background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.15);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--teal)">
+        🔒 Student identity is not visible to department users. This complaint is displayed anonymously.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div class="df"><label>Complaint No</label><p style="font-family:'JetBrains Mono',monospace;font-size:12px">${c.complaint_no}</p></div>
+        <div class="df"><label>Status</label><p><span class="badge ${statusBadge(c.status)}">${c.status}</span></p></div>
+        <div class="df"><label>Submitted By</label><p style="color:var(--teal)">${c.submitted_by}</p></div>
+        <div class="df"><label>Submitted On</label><p>${c.created_at?.slice(0,10)}</p></div>
+        <div class="df"><label>Category</label><p>${c.category}</p></div>
+        <div class="df"><label>Priority</label><p><span class="badge ${priBadge(c.priority)}">${c.priority}</span></p></div>
+      </div>
+      <div class="df"><label>Title</label><p style="font-weight:600">${c.title}</p></div>
+      <div class="df"><label>Description</label><p style="font-size:12px;color:var(--text2);line-height:1.7">${c.description}</p></div>
+      ${c.ai_summary ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:11px;font-weight:600;color:#065f46;margin-bottom:4px">AI Summary</div><div style="font-size:12px;color:#374151">${c.ai_summary}</div></div>` : ''}
+      ${c.department_notes ? `<div class="df"><label>Previous Notes</label><p style="font-size:12px;color:var(--text2)">${c.department_notes}</p></div>` : ''}
+      <div class="update-box">
+        <h4>Update Complaint</h4>
+        <div style="display:flex;gap:8px">
+          <select id="updStatus" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;background:white;outline:none">
+            <option value="">Change Status</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <textarea class="modal-ta" id="updNotes" placeholder="Add department notes or update..."></textarea>
+        <textarea class="modal-ta" id="updResolution" placeholder="Resolution details (required if resolving)..." style="margin-top:8px"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button onclick="updateComplaint(${c.id})" style="flex:1;padding:10px;background:var(--teal);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Save Update</button>
+          <button onclick="closeModal()" style="padding:10px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Cancel</button>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;font-weight:600">Timeline</div>
+        ${(c.timeline || []).map(t => `<div class="tl-item"><div class="tl-dot"></div><div><div class="tl-t">${t.action}${t.note?' — '+t.note:''}</div><div class="tl-d">${t.created_at?.slice(0,16)||''}</div></div></div>`).join('') || '<div style="color:var(--text3);font-size:12px">No timeline entries.</div>'}
+      </div>`;
+  } catch(e) {
+    const c = demoComplaints().find(x => x.id === id) || demoComplaints()[0];
+    document.getElementById('modalBody').innerHTML = `
+      <div style="background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.15);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--teal)">
+        🔒 Student identity hidden from department.
+      </div>
+      <div class="df"><label>Complaint No</label><p>${c.complaint_no}</p></div>
+      <div class="df"><label>Title</label><p>${c.title}</p></div>
+      <div class="df"><label>Description</label><p style="color:var(--text2)">${c.description}</p></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:12px">Connect backend to enable updates.</div>`;
+  }
+}
+
+async function updateComplaint(id) {
+  const status = document.getElementById('updStatus').value;
+  const notes = document.getElementById('updNotes').value;
+  const resolution = document.getElementById('updResolution').value;
+  if (status === 'Resolved' && !resolution) { showToast('Please provide resolution details.'); return; }
+  const body = {};
+  if (status) body.status = status;
+  if (notes) body.department_notes = notes;
+  if (resolution) body.resolution = resolution;
+  try {
+    const res = await apiFetch('/department/complaints/' + id, 'PATCH', body);
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error); return; }
+    showToast('Complaint updated successfully!');
+    closeModal();
+    loadDashboard();
+  } catch(e) { showToast('Updated (demo mode — connect backend to persist)'); closeModal(); }
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+async function apiFetch(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(API + path, opts);
+}
+function statusBadge(s) { return { 'Submitted': 'b-sub', 'Under Review': 'b-rev', 'In Progress': 'b-prog', 'Resolved': 'b-res', 'Rejected': 'b-rej' }[s] || 'b-sub'; }
+function priBadge(p) { return { 'Low': 'b-low', 'Medium': 'b-med', 'High': 'b-high', 'Critical': 'b-crit' }[p] || 'b-med'; }
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 4000); }
+function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+function demoComplaints() { return [
+  { id: 1, complaint_no: 'CMP-2025-001', title: 'Projector not working in Room 204', description: 'The projector in Hall 204 has been non-functional for 2 weeks.', category: 'Infrastructure', priority: 'High', status: 'Under Review', created_at: '2025-04-16', date: '2025-04-16', submitted_by: 'Student (identity hidden)', ai_summary: 'Equipment failure impacting teaching quality.' },
+  { id: 2, complaint_no: 'CMP-2025-002', title: 'Attendance portal showing wrong data', description: 'Portal shows incorrect attendance percentage.', category: 'Academic', priority: 'Critical', status: 'In Progress', created_at: '2025-04-14', date: '2025-04-14', submitted_by: 'Anonymous Student', ai_summary: 'Data integrity issue affecting exam eligibility.' },
+  { id: 3, complaint_no: 'CMP-2025-003', title: 'Lab computers outdated', description: 'Computer lab 3 has outdated OS.', category: 'Lab & Equipment', priority: 'Medium', status: 'Resolved', created_at: '2025-04-10', date: '2025-04-10', submitted_by: 'Student (identity hidden)', resolution: 'OS updated to Windows 11 on all machines.' },
+]; }
+</script>
+</body>
+</html>

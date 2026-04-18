@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVoice · AI Analytics Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Satoshi:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bg4:#30363d;
+  --blue:#58a6ff;--blue2:#79c0ff;--blue3:#cae8ff;
+  --green:#3fb950;--green2:#56d364;
+  --orange:#f0883e;--red:#f85149;--purple:#bc8cff;
+  --gold:#e3b341;--teal:#39d353;
+  --text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+  --border:rgba(240,246,252,0.1);--border2:rgba(240,246,252,0.18);
+  --r:10px;--r2:6px;
+  --font:'Satoshi',sans-serif;--mono:'DM Mono',monospace;--serif:'Instrument Serif',serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;min-height:100vh}
+
+/* ── Top Nav ── */
+.topnav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:52px;gap:16px;position:sticky;top:0;z-index:50}
+.brand{font-family:var(--serif);font-size:18px;color:var(--text);margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green)}
+.nav-pill{padding:5px 12px;border-radius:999px;font-size:12px;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:var(--font);transition:all 0.15s}
+.nav-pill:hover{color:var(--text);background:var(--bg3)}
+.nav-pill.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.nav-badge{background:var(--red);color:white;font-size:9px;padding:1px 5px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.logout-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r2);color:var(--text2);background:transparent;font-size:11px;cursor:pointer;font-family:var(--font)}
+.logout-btn:hover{color:var(--red);border-color:var(--red)}
+.user-chip{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:999px;font-size:11px;color:var(--text2)}
+.status-dot{width:6px;height:6px;background:var(--green);border-radius:50%}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:calc(100vh - 52px)}
+.sidebar{width:200px;background:var(--bg2);border-right:1px solid var(--border);padding:14px 8px;flex-shrink:0}
+.sb-section{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.12em;padding:10px 8px 5px;margin-top:6px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);font-size:12px;margin-bottom:1px;transition:all 0.12s;border:none;background:transparent;width:100%;text-align:left;font-family:var(--font)}
+.sb-item:hover{background:var(--bg3);color:var(--text)}
+.sb-item.active{background:rgba(88,166,255,0.1);color:var(--blue);border-left:2px solid var(--blue)}
+.sb-item svg{width:13px;height:13px;flex-shrink:0}
+.sb-count{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--text3)}
+
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ── Pages ── */
+.page{display:none}.page.active{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Section header ── */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:14px;font-weight:600}
+.section-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.badge-pill{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:500}
+.b-blue{background:rgba(88,166,255,0.12);color:var(--blue2);border:1px solid rgba(88,166,255,0.2)}
+.b-green{background:rgba(63,185,80,0.12);color:var(--green2);border:1px solid rgba(63,185,80,0.2)}
+.b-orange{background:rgba(240,136,62,0.12);color:var(--orange);border:1px solid rgba(240,136,62,0.2)}
+.b-red{background:rgba(248,81,73,0.12);color:var(--red);border:1px solid rgba(248,81,73,0.2)}
+.b-purple{background:rgba(188,140,255,0.12);color:var(--purple);border:1px solid rgba(188,140,255,0.2)}
+
+/* ── Stats grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;cursor:default;transition:border-color 0.15s}
+.kpi:hover{border-color:var(--border2)}
+.kpi-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:0.06;pointer-events:none}
+.kpi-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.kpi-value{font-size:26px;font-weight:700;font-family:var(--mono);line-height:1}
+.kpi-delta{font-size:10px;margin-top:5px;display:flex;align-items:center;gap:3px}
+.delta-up{color:var(--green)}.delta-down{color:var(--red)}.delta-neu{color:var(--text2)}
+
+/* ── Chart cards ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chart-title{font-size:12px;font-weight:600;color:var(--text)}
+.chart-sub{font-size:10px;color:var(--text2);margin-top:1px}
+.chart-wrap{position:relative}
+canvas{display:block}
+
+/* ── Progress bars ── */
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px}
+.prog-label{width:110px;color:var(--text2);text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog-track{flex:1;height:5px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px;transition:width 0.8s ease}
+.prog-val{width:28px;font-family:var(--mono);font-size:10px;color:var(--text3)}
+
+/* ── Heatmap ── */
+.heatmap-wrap{overflow-x:auto}
+.heatmap{display:grid;grid-template-columns:40px repeat(24,1fr);gap:2px;font-size:9px}
+.hm-label{color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.hm-cell{height:16px;border-radius:2px;transition:opacity 0.2s;cursor:default}
+.hm-cell:hover{outline:1px solid var(--border2)}
+.hm-hour-label{color:var(--text3);text-align:center}
+
+/* ── Leaderboard ── */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r2);margin-bottom:6px;background:var(--bg3);border:1px solid var(--border)}
+.lb-rank{font-family:var(--mono);font-size:11px;color:var(--text3);width:20px;flex-shrink:0;text-align:center}
+.lb-rank.gold{color:var(--gold)}.lb-rank.silver{color:#adb5bd}.lb-rank.bronze{color:#c49a6c}
+.lb-name{flex:1;font-size:12px;font-weight:500}
+.lb-code{font-family:var(--mono);font-size:10px;color:var(--text2);margin-top:1px}
+.lb-stats{text-align:right;flex-shrink:0}
+.lb-stat-val{font-size:12px;font-weight:600;font-family:var(--mono)}
+.lb-stat-label{font-size:9px;color:var(--text2);margin-top:1px}
+.lb-bar{height:3px;border-radius:999px;margin-top:6px;background:rgba(88,166,255,0.15)}
+.lb-bar-fill{height:100%;border-radius:999px;background:var(--blue);transition:width 0.8s ease}
+
+/* ── AI Chat ── */
+.ai-panel{display:flex;flex-direction:column;height:calc(100vh - 120px)}
+.ai-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ai-msg{display:flex;gap:10px;align-items:flex-start}
+.ai-msg.user{flex-direction:row-reverse}
+.ai-bubble{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.6;color:var(--text2);max-width:75%}
+.ai-msg.user .ai-bubble{background:rgba(88,166,255,0.08);border-color:rgba(88,166,255,0.2);color:var(--text)}
+.ai-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;font-weight:600}
+.ai-avatar.claude{background:rgba(88,166,255,0.15);color:var(--blue)}
+.ai-avatar.user{background:rgba(188,140,255,0.15);color:var(--purple)}
+.ai-input-area{border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:8px;background:var(--bg2)}
+.ai-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-size:12px;font-family:var(--font);outline:none;resize:none;min-height:38px;max-height:100px}
+.ai-input:focus{border-color:var(--blue)}
+.ai-send{padding:9px 18px;background:var(--blue);color:#0d1117;border:none;border-radius:var(--r2);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all 0.15s;flex-shrink:0}
+.ai-send:hover{background:var(--blue2)}
+.ai-send:disabled{opacity:0.4;cursor:not-allowed}
+.ai-chip{display:inline-block;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:999px;font-size:11px;color:var(--text2);cursor:pointer;margin:3px;transition:all 0.12s}
+.ai-chip:hover{border-color:var(--blue);color:var(--blue)}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:5px;height:5px;background:var(--text3);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* ── Notifications ── */
+.notif-item{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);transition:background 0.12s;cursor:default}
+.notif-item:hover{background:var(--bg3)}
+.notif-item.unread{border-left:2px solid var(--blue)}
+.notif-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.notif-body{flex:1;min-width:0}
+.notif-msg{font-size:12px;color:var(--text);line-height:1.4}
+.notif-time{font-size:10px;color:var(--text3);margin-top:3px}
+.notif-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;flex-shrink:0;margin-top:5px}
+
+/* ── Overdue table ── */
+.overdue-row{display:grid;grid-template-columns:120px 1fr 80px 60px 80px;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border);align-items:center;font-size:11px}
+.overdue-row:hover{background:var(--bg3)}
+.overdue-row.header{background:var(--bg3);font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;border-radius:var(--r2) var(--r2) 0 0}
+.days-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:600}
+.days-red{background:rgba(248,81,73,0.12);color:var(--red)}
+.days-orange{background:rgba(240,136,62,0.12);color:var(--orange)}
+.days-yellow{background:rgba(227,179,65,0.12);color:var(--gold)}
+.esc-btn{padding:3px 8px;border:1px solid rgba(248,81,73,0.3);border-radius:4px;background:transparent;color:var(--red);font-size:10px;cursor:pointer;font-family:var(--font);transition:all 0.12s}
+.esc-btn:hover{background:rgba(248,81,73,0.1)}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--green);border-radius:var(--r);padding:11px 16px;font-size:12px;color:var(--text);display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.3s;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:var(--red)}
+
+/* ── Misc ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.mono{font-family:var(--mono)}
+.spin{animation:spin 0.8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px;color:var(--text3);font-size:12px}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><div class="brand-dot"></div>EduVoice Analytics</div>
+  <button class="nav-pill active" onclick="showPage('overview',this)">Overview</button>
+  <button class="nav-pill" onclick="showPage('overdue',this)">Overdue <span class="nav-badge" id="overdueBadge">—</span></button>
+  <button class="nav-pill" onclick="showPage('notifications',this)">Notifications <span class="nav-badge" id="notifBadge">—</span></button>
+  <button class="nav-pill" onclick="showPage('ai',this)">AI Assistant</button>
+  <div class="user-chip"><div class="status-dot"></div><span id="navUser">Admin</span></div>
+  <button class="logout-btn" onclick="logout()">← Back / Logout</button>
+</nav>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sb-section">Analytics</div>
+    <button class="sb-item active" onclick="showSub('categories',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      By Category <span class="sb-count" id="sc-cat">—</span>
+    </button>
+    <button class="sb-item" onclick="showSub('departments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      By Department <span class="sb-count" id="sc-dept">—</span>
+    </button>
+    <button class="sb-item" onclick="showSub('trends',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Trends
+    </button>
+    <button class="sb-item" onclick="showSub('heatmap',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      Heatmap
+    </button>
+    <div class="sb-section">Rankings</div>
+    <button class="sb-item" onclick="showSub('leaderboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+      Leaderboard
+    </button>
+  </div>
+
+  <div class="main">
+    <div class="content">
+
+      <!-- ══════ OVERVIEW PAGE ══════ -->
+      <div class="page active" id="page-overview">
+        <div class="section-head">
+          <div><div class="section-title">Analytics Overview</div><div class="section-sub">All data from EduVoice database</div></div>
+          <button class="nav-pill" onclick="loadAll()" style="border:1px solid var(--border)">↺ Refresh</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi"><div class="kpi-glow" style="background:var(--blue)"></div><div class="kpi-label">Total Complaints</div><div class="kpi-value" style="color:var(--blue)">—</div><div class="kpi-delta delta-neu">Loading...</div></div>
+          <div class="kpi"><div class="kpi-glow" style="background:var(--green)"></div><div class="kpi-label">Resolution Rate</div><div class="kpi-value" style="color:var(--green)">—%</div><div class="kpi-delta delta-neu">—</div></div>
+          <div class="kpi"><div class="kpi-glow" style="background:var(--red)"></div><div class="kpi-label">Open / Urgent</div><div class="kpi-value" style="color:var(--red)">—</div><div class="kpi-delta delta-neu">—</div></div>
+          <div class="kpi"><div class="kpi-glow" style="background:var(--gold)"></div><div class="kpi-label">Avg Resolution</div><div class="kpi-value" style="color:var(--gold)">— d</div><div class="kpi-delta delta-neu">—</div></div>
+        </div>
+
+        <!-- Sub-views -->
+        <div id="subview-categories">
+          <div class="grid2">
+            <div class="chart-card">
+              <div class="chart-head"><div><div class="chart-title">Complaints by Category</div><div class="chart-sub">Volume + resolution rate</div></div></div>
+              <div class="chart-wrap" style="height:220px"><canvas id="catChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><div><div class="chart-title">Priority Distribution</div><div class="chart-sub">Current active complaints</div></div></div>
+              <div class="chart-wrap" style="height:220px"><canvas id="priChart"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div class="chart-title">Resolution Rate by Category</div></div>
+            <div id="catProgress"></div>
+          </div>
+        </div>
+
+        <div id="subview-departments" style="display:none">
+          <div class="chart-card" style="margin-bottom:12px">
+            <div class="chart-head"><div class="chart-title">Complaints Assigned vs Resolved by Department</div></div>
+            <div class="chart-wrap" style="height:240px"><canvas id="deptChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div class="chart-title">Department Resolution Progress</div></div>
+            <div id="deptProgress"></div>
+          </div>
+        </div>
+
+        <div id="subview-trends" style="display:none">
+          <div class="chart-card">
+            <div class="chart-head"><div><div class="chart-title">Monthly Complaint Trend</div><div class="chart-sub">Last 6 months</div></div></div>
+            <div class="chart-wrap" style="height:260px"><canvas id="trendChart"></canvas></div>
+          </div>
+        </div>
+
+        <div id="subview-heatmap" style="display:none">
+          <div class="chart-card">
+            <div class="chart-head"><div><div class="chart-title">Submission Heatmap</div><div class="chart-sub">Day of week × Hour of day</div></div></div>
+            <div class="heatmap-wrap"><div id="heatmapGrid" class="heatmap"></div></div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:var(--text2)">
+              <span>Low</span>
+              <div style="display:flex;gap:2px">${[0.1,0.3,0.5,0.7,0.9].map(o=>`<div style="width:14px;height:10px;border-radius:2px;background:rgba(88,166,255,${o})"></div>`).join('')}</div>
+              <span>High</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="subview-leaderboard" style="display:none">
+          <div class="chart-card">
+            <div class="chart-head"><div><div class="chart-title">Department Leaderboard</div><div class="chart-sub">Ranked by resolved count, then speed</div></div></div>
+            <div id="leaderboardList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ OVERDUE PAGE ══════ -->
+      <div class="page" id="page-overdue">
+        <div class="section-head">
+          <div><div class="section-title">Overdue Complaints</div><div class="section-sub">Open for more than 3 days — needs attention</div></div>
+          <button class="nav-pill" style="border:1px solid var(--red);color:var(--red)" onclick="loadOverdue()">↺ Refresh</button>
+        </div>
+        <div class="chart-card" style="padding:0;overflow:hidden">
+          <div class="overdue-row header">
+            <div>Complaint ID</div><div>Title</div><div>Department</div><div>Days</div><div>Action</div>
+          </div>
+          <div id="overdueList"></div>
+        </div>
+      </div>
+
+      <!-- ══════ NOTIFICATIONS PAGE ══════ -->
+      <div class="page" id="page-notifications">
+        <div class="section-head">
+          <div><div class="section-title">Notifications</div><div class="section-sub">System alerts and complaint updates</div></div>
+          <button class="nav-pill" style="border:1px solid var(--border2)" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="chart-card" style="padding:0;overflow:hidden">
+          <div id="notifList"></div>
+        </div>
+      </div>
+
+      <!-- ══════ AI ASSISTANT PAGE ══════ -->
+      <div class="page" id="page-ai">
+        <div class="ai-panel">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;background:rgba(88,166,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--blue)">AI</div>
+            <div>
+              <div style="font-size:13px;font-weight:600">Claude AI Assistant</div>
+              <div style="font-size:10px;color:var(--green)">● Connected</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" id="quickChips"></div>
+          </div>
+
+          <div class="ai-messages" id="aiMessages">
+            <div class="ai-msg">
+              <div class="ai-avatar claude">AI</div>
+              <div class="ai-bubble">
+                Hello! I'm your EduVoice AI assistant. I can help you analyze complaint data, identify patterns, suggest improvements, and answer any questions about your college's complaint system.<br><br>
+                Try asking me:<br>
+                • "What are the most common complaints?"<br>
+                • "Which department has the most pending issues?"<br>
+                • "Suggest ways to improve resolution time"<br>
+                • "Generate a summary report"
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-input-area">
+            <textarea class="ai-input" id="aiInput" placeholder="Ask about complaint trends, patterns, or get recommendations..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage()}"></textarea>
+            <button class="ai-send" onclick="sendAIMessage()" id="aiSendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let token = localStorage.getItem('adm_token') || localStorage.getItem('sv_token');
+let currentUser = JSON.parse(localStorage.getItem('adm_user') || localStorage.getItem('sv_user') || 'null');
+let analyticsData = null;
+let charts = {};
+let aiConversation = [];
+
+// ── Init ─────────────────────────────────────────────────────────────
+document.getElementById('navUser').textContent = currentUser?.name || 'Admin';
+loadAll();
+loadOverdue();
+loadNotifications();
+setupQuickChips();
+
+// ── Navigation ────────────────────────────────────────────────────────
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function showSub(id, el) {
+  ['categories','departments','trends','heatmap','leaderboard'].forEach(s => {
+    const el = document.getElementById('subview-' + s);
+    if (el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  const subEl = document.getElementById('subview-' + id);
+  if (subEl) subEl.style.display = 'block';
+  if (el) el.classList.add('active');
+  if (id === 'heatmap' && analyticsData) renderHeatmap();
+  if (id === 'leaderboard') loadLeaderboard();
+}
+
+function logout() {
+  localStorage.removeItem('adm_token'); localStorage.removeItem('adm_user');
+  localStorage.removeItem('sv_token'); localStorage.removeItem('sv_user');
+  location.href = '../admin/index.html';
+}
+
+// ── Load All Analytics ─────────────────────────────────────────────────
+async function loadAll() {
+  try {
+    const res = await apiFetch('/analytics/summary');
+    analyticsData = await res.json();
+    renderKPIs(analyticsData.summary);
+    renderCategoryCharts(analyticsData.byCategory);
+    renderPriorityChart(analyticsData.byPriority);
+    renderDeptCharts(analyticsData.byDept);
+    renderTrendChart(analyticsData.byMonth);
+    document.getElementById('sc-cat').textContent = analyticsData.byCategory.length;
+    document.getElementById('sc-dept').textContent = analyticsData.byDept.filter(d => d.total > 0).length;
+  } catch(e) {
+    // Demo data
+    analyticsData = getDemoAnalytics();
+    renderKPIs(analyticsData.summary);
+    renderCategoryCharts(analyticsData.byCategory);
+    renderPriorityChart(analyticsData.byPriority);
+    renderDeptCharts(analyticsData.byDept);
+    renderTrendChart(analyticsData.byMonth);
+    document.getElementById('sc-cat').textContent = analyticsData.byCategory.length;
+    document.getElementById('sc-dept').textContent = analyticsData.byDept.length;
+  }
+}
+
+// ── KPIs ───────────────────────────────────────────────────────────────
+function renderKPIs(s) {
+  document.getElementById('kpiGrid').innerHTML = [
+    { label: 'Total Complaints', val: s.total, color: 'var(--blue)', delta: `${s.open} still open`, cls: 'delta-neu' },
+    { label: 'Resolution Rate', val: s.resolution_rate + '%', color: 'var(--green)', delta: s.resolution_rate >= 50 ? '↑ On track' : '↓ Needs improvement', cls: s.resolution_rate >= 50 ? 'delta-up' : 'delta-down' },
+    { label: 'Open / Critical', val: `${s.open} / ${s.critical}`, color: 'var(--red)', delta: s.overdue + ' overdue (>3 days)', cls: s.overdue > 0 ? 'delta-down' : 'delta-up' },
+    { label: 'Avg Resolution', val: s.avg_resolution_days ? s.avg_resolution_days + ' days' : 'N/A', color: 'var(--gold)', delta: s.avg_resolution_days <= 3 ? '↑ Fast' : s.avg_resolution_days ? '↓ Slow' : 'No data yet', cls: s.avg_resolution_days <= 3 ? 'delta-up' : 'delta-neu' },
+  ].map(k => `<div class="kpi">
+    <div class="kpi-glow" style="background:${k.color}"></div>
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value" style="color:${k.color}">${k.val}</div>
+    <div class="kpi-delta ${k.cls}">${k.delta}</div>
+  </div>`).join('');
+}
+
+// ── Category Charts ────────────────────────────────────────────────────
+const chartColors = ['#58a6ff','#3fb950','#f0883e','#bc8cff','#e3b341','#39d353','#ff7b72','#79c0ff'];
+function renderCategoryCharts(byCategory) {
+  if (charts.cat) charts.cat.destroy();
+  const ctx = document.getElementById('catChart').getContext('2d');
+  charts.cat = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: byCategory.map(c => c.category),
+      datasets: [{
+        label: 'Total',
+        data: byCategory.map(c => c.count),
+        backgroundColor: chartColors.map(c => c + '33'),
+        borderColor: chartColors,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }, {
+        label: 'Resolved',
+        data: byCategory.map(c => c.resolved),
+        backgroundColor: 'rgba(63,185,80,0.4)',
+        borderColor: '#3fb950',
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#8b949e', font: { size: 10 } } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', font: { size: 9 }, maxRotation: 30 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+      }
+    }
+  });
+
+  // Progress bars
+  const max = Math.max(...byCategory.map(c => c.count));
+  document.getElementById('catProgress').innerHTML = byCategory.map((c, i) => {
+    const rate = c.count ? Math.round((c.resolved / c.count) * 100) : 0;
+    return `<div class="prog-row">
+      <div class="prog-label">${c.category}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${(c.count/max)*100}%;background:${chartColors[i % chartColors.length]}"></div></div>
+      <div class="prog-val">${c.count}</div>
+      <span class="badge-pill b-${rate>=70?'green':rate>=40?'blue':'red'}" style="font-size:9px;width:36px;text-align:center">${rate}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderPriorityChart(byPriority) {
+  if (charts.pri) charts.pri.destroy();
+  const priColors = { Critical: '#f85149', High: '#f0883e', Medium: '#58a6ff', Low: '#3fb950' };
+  const ctx = document.getElementById('priChart').getContext('2d');
+  charts.pri = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: byPriority.map(p => p.priority),
+      datasets: [{ data: byPriority.map(p => p.count), backgroundColor: byPriority.map(p => priColors[p.priority] + '99' || '#484f58'), borderColor: byPriority.map(p => priColors[p.priority] || '#484f58'), borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { position: 'bottom', labels: { color: '#8b949e', font: { size: 10 }, padding: 10 } } }
+    }
+  });
+}
+
+// ── Dept Charts ────────────────────────────────────────────────────────
+function renderDeptCharts(byDept) {
+  if (charts.dept) charts.dept.destroy();
+  const ctx = document.getElementById('deptChart').getContext('2d');
+  charts.dept = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: byDept.map(d => d.name),
+      datasets: [
+        { label: 'Total Assigned', data: byDept.map(d => d.total), backgroundColor: 'rgba(88,166,255,0.2)', borderColor: '#58a6ff', borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Resolved', data: byDept.map(d => d.resolved), backgroundColor: 'rgba(63,185,80,0.35)', borderColor: '#3fb950', borderWidth: 1.5, borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { labels: { color: '#8b949e', font: { size: 10 } } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+        y: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      }
+    }
+  });
+
+  const max = Math.max(...byDept.map(d => d.total));
+  document.getElementById('deptProgress').innerHTML = byDept.map(d => {
+    const rate = d.total ? Math.round((d.resolved / d.total) * 100) : 0;
+    return `<div class="prog-row">
+      <div class="prog-label">${d.name}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${d.total?rate:0}%;background:${rate>=70?'#3fb950':rate>=40?'#58a6ff':'#f0883e'}"></div></div>
+      <div class="prog-val">${d.total}</div>
+      <span class="badge-pill b-${rate>=70?'green':rate>=40?'blue':'orange'}" style="font-size:9px;width:36px;text-align:center">${rate}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Trend Chart ─────────────────────────────────────────────────────────
+function renderTrendChart(byMonth) {
+  if (charts.trend) charts.trend.destroy();
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+  gradient.addColorStop(0, 'rgba(88,166,255,0.3)');
+  gradient.addColorStop(1, 'rgba(88,166,255,0)');
+  charts.trend = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: byMonth.map(m => m.month),
+      datasets: [{ label: 'Complaints', data: byMonth.map(m => m.count), borderColor: '#58a6ff', backgroundColor: gradient, borderWidth: 2, tension: 0.4, fill: true, pointBackgroundColor: '#58a6ff', pointRadius: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' }, beginAtZero: true },
+      }
+    }
+  });
+}
+
+// ── Heatmap ─────────────────────────────────────────────────────────────
+async function renderHeatmap() {
+  let raw = [];
+  try {
+    const res = await apiFetch('/analytics/heatmap');
+    raw = await res.json();
+  } catch(e) {
+    // Demo heatmap data
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) {
+      if (Math.random() > 0.6) raw.push({ dow: d, hour: h, count: Math.floor(Math.random() * 5) + 1 });
+    }
+  }
+  const maxCount = Math.max(...raw.map(r => r.count), 1);
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const grid = document.getElementById('heatmapGrid');
+  grid.innerHTML = '';
+  // Hour labels row
+  grid.appendChild(makeEl('div', 'hm-label', ''));
+  for (let h = 0; h < 24; h++) {
+    const el = makeEl('div', 'hm-hour-label', h % 3 === 0 ? `${h}h` : '');
+    el.style.fontSize = '8px'; grid.appendChild(el);
+  }
+  for (let d = 0; d < 7; d++) {
+    grid.appendChild(makeEl('div', 'hm-label', days[d]));
+    for (let h = 0; h < 24; h++) {
+      const cell = raw.find(r => r.dow === d && r.hour === h);
+      const opacity = cell ? 0.1 + (cell.count / maxCount) * 0.85 : 0.04;
+      const div = document.createElement('div');
+      div.className = 'hm-cell';
+      div.style.background = `rgba(88,166,255,${opacity.toFixed(2)})`;
+      div.title = cell ? `${days[d]} ${h}:00 — ${cell.count} complaints` : '';
+      grid.appendChild(div);
+    }
+  }
+}
+
+function makeEl(tag, cls, text) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+
+// ── Leaderboard ─────────────────────────────────────────────────────────
+async function loadLeaderboard() {
+  let rows = [];
+  try {
+    const res = await apiFetch('/analytics/leaderboard');
+    rows = await res.json();
+  } catch(e) {
+    rows = [
+      { name: 'Hostel Management', code: 'HOSTEL', total: 3, resolved: 3, avg_days: 1.2 },
+      { name: 'Computer Science', code: 'CS', total: 5, resolved: 2, avg_days: 3.8 },
+      { name: 'Administration', code: 'ADMIN', total: 4, resolved: 1, avg_days: 5.0 },
+    ];
+  }
+  const maxRes = Math.max(...rows.map(r => r.resolved), 1);
+  const medals = ['gold','silver','bronze'];
+  document.getElementById('leaderboardList').innerHTML = rows.map((r, i) => {
+    const rate = r.total ? Math.round((r.resolved / r.total) * 100) : 0;
+    return `<div class="lb-row">
+      <div class="lb-rank ${medals[i] || ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</div>
+      <div style="flex:1"><div class="lb-name">${r.name}</div><div class="lb-code">${r.code} · ${r.total} total · ${rate}% resolved</div>
+        <div class="lb-bar"><div class="lb-bar-fill" style="width:${(r.resolved/maxRes)*100}%"></div></div>
+      </div>
+      <div class="lb-stats">
+        <div class="lb-stat-val" style="color:var(--green)">${r.resolved}</div>
+        <div class="lb-stat-label">Resolved</div>
+      </div>
+      <div class="lb-stats" style="margin-left:12px">
+        <div class="lb-stat-val" style="color:${r.avg_days<=3?'var(--green)':r.avg_days<=6?'var(--gold)':'var(--red)'}">${r.avg_days ?? '—'}</div>
+        <div class="lb-stat-label">Avg days</div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty-state">No department data yet.</div>';
+}
+
+// ── Overdue ──────────────────────────────────────────────────────────────
+async function loadOverdue() {
+  let overdueList = [];
+  try {
+    const res = await apiFetch('/escalate/check/overdue');
+    overdueList = await res.json();
+  } catch(e) {
+    overdueList = [
+      { id: 2, complaint_no: 'CMP-2025-002', title: 'Attendance portal error', dept_name: 'CS Dept', days_open: 4, priority: 'Critical' },
+      { id: 1, complaint_no: 'CMP-2025-001', title: 'Projector not working in Room 204', dept_name: 'CS Dept', days_open: 3, priority: 'High' },
+    ];
+  }
+  document.getElementById('overdueBadge').textContent = overdueList.length;
+  document.getElementById('overdueList').innerHTML = overdueList.length
+    ? overdueList.map(c => {
+        const cls = c.days_open >= 7 ? 'days-red' : c.days_open >= 5 ? 'days-orange' : 'days-yellow';
+        return `<div class="overdue-row">
+          <span class="mono" style="font-size:10px;color:var(--text2)">${c.complaint_no}</span>
+          <span style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</span>
+          <span style="font-size:11px;color:var(--text2)">${c.dept_name || 'Unassigned'}</span>
+          <span class="days-badge ${cls}">${c.days_open}d</span>
+          <button class="esc-btn" onclick="escalate(${c.id},'${c.complaint_no}')">Escalate</button>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state">✅ No overdue complaints!</div>';
+}
+
+async function escalate(id, num) {
+  if (!confirm(`Escalate ${num} to Critical priority?`)) return;
+  try {
+    await apiFetch('/escalate/' + id, 'POST', { reason: 'Escalated due to overdue status', new_priority: 'Critical' });
+    showToast('✅ ' + num + ' escalated to Critical');
+    loadOverdue();
+  } catch(e) { showToast('Escalated (demo mode)', true); }
+}
+
+// ── Notifications ─────────────────────────────────────────────────────
+async function loadNotifications() {
+  let notes = [];
+  try {
+    const userId = currentUser?.id || 1;
+    const res = await apiFetch('/escalate/notifications/' + userId);
+    notes = await res.json();
+  } catch(e) {
+    notes = [
+      { id: 1, message: 'New complaint CMP-2025-003 submitted: Hostel water supply cut', type: 'new_complaint', is_read: 0, created_at: '2025-04-16T09:30:00' },
+      { id: 2, message: 'Complaint CMP-2025-001 assigned to Computer Science department', type: 'assigned', is_read: 0, created_at: '2025-04-16T10:00:00' },
+      { id: 3, message: 'Complaint CMP-2025-002 status updated to: In Progress', type: 'status_update', is_read: 1, created_at: '2025-04-15T14:00:00' },
+    ];
+  }
+  const unread = notes.filter(n => !n.is_read).length;
+  document.getElementById('notifBadge').textContent = unread || '0';
+  const icons = { new_complaint: { bg: 'rgba(88,166,255,0.15)', icon: '📋' }, assigned: { bg: 'rgba(188,140,255,0.15)', icon: '→' }, status_update: { bg: 'rgba(63,185,80,0.15)', icon: '✓' }, escalated: { bg: 'rgba(248,81,73,0.15)', icon: '⚠' } };
+  document.getElementById('notifList').innerHTML = notes.length
+    ? notes.map(n => {
+        const ic = icons[n.type] || { bg: 'rgba(255,255,255,0.06)', icon: '•' };
+        const timeStr = n.created_at ? new Date(n.created_at).toLocaleString() : '';
+        return `<div class="notif-item ${n.is_read ? '' : 'unread'}">
+          ${!n.is_read ? '<div class="notif-dot"></div>' : '<div style="width:6px;flex-shrink:0"></div>'}
+          <div class="notif-icon" style="background:${ic.bg}">${ic.icon}</div>
+          <div class="notif-body"><div class="notif-msg">${n.message}</div><div class="notif-time">${timeStr}</div></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state">No notifications.</div>';
+}
+
+async function markAllRead() {
+  try { await apiFetch('/escalate/notifications/read-all', 'PATCH'); }
+  catch(e) {}
+  document.getElementById('notifBadge').textContent = '0';
+  document.querySelectorAll('.notif-item.unread').forEach(el => { el.classList.remove('unread'); });
+  document.querySelectorAll('.notif-dot').forEach(el => { el.style.visibility = 'hidden'; });
+  showToast('All notifications marked as read');
+}
+
+// ── AI Chat ────────────────────────────────────────────────────────────
+function setupQuickChips() {
+  const chips = ['Summarize all complaints', 'Top 3 problem areas', 'Resolution suggestions', 'Weekly report'];
+  document.getElementById('quickChips').innerHTML = chips.map(c =>
+    `<span class="ai-chip" onclick="sendPrompt('${c}')">${c}</span>`
+  ).join('');
+}
+
+function sendPrompt(text) {
+  document.getElementById('aiInput').value = text;
+  sendAIMessage();
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const btn = document.getElementById('aiSendBtn');
+  btn.disabled = true;
+
+  // Add user message
+  addMessage('user', text);
+  aiConversation.push({ role: 'user', content: text });
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  const typingEl = document.createElement('div');
+  typingEl.className = 'ai-msg';
+  typingEl.id = typingId;
+  typingEl.innerHTML = `<div class="ai-avatar claude">AI</div><div class="ai-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  document.getElementById('aiMessages').appendChild(typingEl);
+  scrollChat();
+
+  // Build system context with real data
+  const ctx = analyticsData ? `
+Current EduVoice complaint system data:
+- Total complaints: ${analyticsData.summary.total}
+- Resolved: ${analyticsData.summary.resolved} (${analyticsData.summary.resolution_rate}% rate)
+- Open: ${analyticsData.summary.open}, Critical: ${analyticsData.summary.critical}
+- Overdue (>3 days): ${analyticsData.summary.overdue}
+- Avg resolution: ${analyticsData.summary.avg_resolution_days ?? 'N/A'} days
+- By category: ${analyticsData.byCategory.map(c => `${c.category}(${c.count})`).join(', ')}
+- By department: ${analyticsData.byDept.map(d => `${d.name}(${d.total} total, ${d.resolved} resolved)`).join(', ')}
+` : 'No analytics data loaded.';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are an AI analytics assistant for EduVoice, a college complaint management system. You help administrators understand complaint data, identify patterns, and improve processes. Be concise, actionable, and specific. Use the actual data provided.\n\n${ctx}`,
+        messages: aiConversation
+      })
+    });
+    const data = await res.json();
+    const reply = data.content.map(i => i.text || '').join('');
+    document.getElementById(typingId)?.remove();
+    addMessage('claude', reply);
+    aiConversation.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    document.getElementById(typingId)?.remove();
+    addMessage('claude', 'I couldn\'t connect to the AI service. Please check your API configuration and try again.');
+  }
+  btn.disabled = false;
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = `ai-msg ${role === 'user' ? 'user' : ''}`;
+  const formattedText = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+  div.innerHTML = `
+    <div class="ai-avatar ${role === 'user' ? 'user' : 'claude'}">${role === 'user' ? 'You' : 'AI'}</div>
+    <div class="ai-bubble">${formattedText}</div>`;
+  container.appendChild(div);
+  scrollChat();
+}
+
+function scrollChat() { const el = document.getElementById('aiMessages'); el.scrollTop = el.scrollHeight; }
+
+// ── API helper ────────────────────────────────────────────────────────
+async function apiFetch(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(API + path, opts);
+}
+
+// ── Demo data ─────────────────────────────────────────────────────────
+function getDemoAnalytics() {
+  return {
+    summary: { total: 24, resolved: 7, open: 9, critical: 3, resolution_rate: 29, avg_resolution_days: 3.2, overdue: 2 },
+    byCategory: [
+      { category: 'Infrastructure', count: 7, resolved: 2 },
+      { category: 'Academic', count: 5, resolved: 1 },
+      { category: 'Hostel', count: 4, resolved: 3 },
+      { category: 'Faculty', count: 3, resolved: 1 },
+      { category: 'Lab & Equipment', count: 3, resolved: 0 },
+      { category: 'Canteen', count: 2, resolved: 0 },
+    ],
+    byPriority: [
+      { priority: 'Critical', count: 3 },
+      { priority: 'High', count: 8 },
+      { priority: 'Medium', count: 10 },
+      { priority: 'Low', count: 3 },
+    ],
+    byDept: [
+      { name: 'Computer Science', total: 8, resolved: 3 },
+      { name: 'Administration', total: 5, resolved: 1 },
+      { name: 'Hostel Management', total: 4, resolved: 3 },
+      { name: 'Electronics', total: 4, resolved: 0 },
+      { name: 'Library', total: 3, resolved: 0 },
+    ],
+    byMonth: [
+      { month: '2024-11', count: 4 }, { month: '2024-12', count: 6 },
+      { month: '2025-01', count: 5 }, { month: '2025-02', count: 8 },
+      { month: '2025-03', count: 9 }, { month: '2025-04', count: 24 },
+    ]
+  };
+}
+
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.className = `toast${isErr ? ' err' : ''} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

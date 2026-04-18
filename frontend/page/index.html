@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVoice — College Complaint System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0f1c2e;--navy2:#162236;--navy3:#1e2f47;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent3:#93c5fd;
+  --gold:#f59e0b;--red:#ef4444;--green:#10b981;--purple:#8b5cf6;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.08);
+  --r:12px;--r2:8px;
+  --font:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+}
+body{background:var(--navy);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.6;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--font)}
+
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:220px;background:var(--navy2);border-right:1px solid var(--border);padding:0;flex-shrink:0;display:flex;flex-direction:column}
+.logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.logo-icon svg{width:18px;height:18px;fill:white}
+.logo h2{font-size:13px;font-weight:700;color:var(--text);letter-spacing:0.05em;text-transform:uppercase}
+.logo p{font-size:11px;color:var(--text2);margin-top:2px}
+.nav{padding:12px 8px;flex:1}
+.nav-section{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;padding:8px 8px 4px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);transition:all 0.15s;font-size:13px;margin-bottom:2px}
+.nav-item:hover{background:var(--card2);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,0.15);color:var(--accent2);border-left:2px solid var(--accent)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:0.8}
+.badge{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:600;border-radius:999px;padding:1px 6px}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r2);background:var(--card)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--accent));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.user-info p{font-size:12px;font-weight:500;color:var(--text)}
+.user-info span{font-size:10px;color:var(--text2)}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px}
+.topbar h3{font-size:16px;font-weight:600;flex:1}
+.topbar-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r2);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--card2);color:var(--text2);transition:all 0.15s;font-family:var(--body)}
+.topbar-btn:hover{background:var(--card2);color:var(--text);border-color:var(--accent)}
+.topbar-btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.topbar-btn.primary:hover{background:var(--accent2)}
+.topbar-btn svg{width:13px;height:13px}
+
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* Pages */
+.page{display:none}
+.page.active{display:block}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.stat-val{font-size:26px;font-weight:700;font-family:var(--font);line-height:1}
+.stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:500;margin-top:6px}
+.up{background:rgba(16,185,129,0.15);color:#34d399}
+.down{background:rgba(239,68,68,0.15);color:#f87171}
+
+/* Cards grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;font-family:var(--font)}
+.card-action{font-size:11px;color:var(--accent2);cursor:pointer;border:none;background:none;font-family:var(--body)}
+.card-action:hover{text-decoration:underline}
+
+/* Complaint items */
+.complaint-item{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:var(--r2);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all 0.15s;background:transparent}
+.complaint-item:hover{background:var(--card2);border-color:var(--border2)}
+.ci-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.ci-body{flex:1;min-width:0}
+.ci-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-meta{font-size:11px;color:var(--text2)}
+.ci-badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:500;flex-shrink:0;margin-top:2px}
+
+.status-open{background:rgba(239,68,68,0.12);color:#f87171}
+.status-progress{background:rgba(245,158,11,0.12);color:#fbbf24}
+.status-resolved{background:rgba(16,185,129,0.12);color:#34d399}
+.status-pending{background:rgba(139,92,246,0.12);color:#a78bfa}
+.dot-open{background:#f87171}
+.dot-progress{background:#fbbf24}
+.dot-resolved{background:#34d399}
+.dot-pending{background:#a78bfa}
+
+/* Chart bars */
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.bar-label{width:90px;color:var(--text2);flex-shrink:0;text-align:right}
+.bar-track{flex:1;background:rgba(255,255,255,0.06);border-radius:999px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width 0.8s ease}
+.bar-val{width:24px;color:var(--text2);font-size:10px}
+
+/* Priority ring */
+.priority-list{display:flex;flex-direction:column;gap:6px}
+.priority-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.p-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.p-label{flex:1;color:var(--text)}
+.p-count{font-weight:600;font-family:var(--font)}
+.p-pct{color:var(--text2)}
+
+/* Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em}
+input,select,textarea{background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--body);outline:none;transition:border-color 0.15s;width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:rgba(59,130,246,0.05)}
+select option{background:#162236}
+textarea{min-height:90px}
+.ai-box{background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);border-radius:var(--r);padding:12px;margin-top:4px}
+.ai-box-header{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--accent2);margin-bottom:8px;font-family:var(--font)}
+.ai-box-header svg{width:14px;height:14px}
+.ai-analysis{font-size:12px;color:var(--text2);line-height:1.6}
+.ai-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ai-tag{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.12);color:var(--accent3);border:1px solid rgba(59,130,246,0.2)}
+.btn-submit{width:100%;padding:11px;background:var(--accent);color:white;border:none;border-radius:var(--r2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);letter-spacing:0.03em;transition:all 0.15s;margin-top:6px}
+.btn-submit:hover{background:var(--accent2)}
+.btn-submit:disabled{opacity:0.5;cursor:not-allowed}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 10px;font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+td:first-child{color:var(--text);font-weight:500}
+tr:hover td{background:var(--card2)}
+tr:last-child td{border-bottom:none}
+.id-cell{font-family:monospace;font-size:10px;color:var(--text3)}
+.action-btn{padding:4px 8px;border-radius:5px;font-size:10px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--body);transition:all 0.15s}
+.action-btn:hover{background:var(--card2);color:var(--text)}
+.action-btn.blue{border-color:rgba(59,130,246,0.3);color:var(--accent2)}
+.action-btn.blue:hover{background:rgba(59,130,246,0.1)}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:#1e2f47;border:1px solid var(--accent);border-radius:var(--r);padding:12px 16px;font-size:12px;color:var(--text);display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:16px;height:16px;color:var(--green);flex-shrink:0}
+
+/* Modal overlay */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--navy2);border:1px solid var(--border2);border-radius:var(--r);padding:20px;width:520px;max-height:80vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-header h3{font-size:14px;font-weight:600}
+.modal-close{background:transparent;border:none;color:var(--text2);cursor:pointer;font-size:18px;line-height:1}
+.modal-close:hover{color:var(--text)}
+.detail-field{margin-bottom:12px}
+.detail-field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:3px}
+.detail-field p{font-size:13px;color:var(--text)}
+.timeline{margin-top:12px}
+.tl-item{display:flex;gap:10px;padding:8px 0;border-left:1px solid var(--border);padding-left:14px;position:relative;margin-left:5px}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);position:absolute;left:-5px;top:12px;border:1px solid var(--navy2)}
+.tl-text{font-size:12px;color:var(--text2)}
+.tl-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:2px}
+
+/* Analytics */
+.mini-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center}
+.mini-stat-val{font-size:20px;font-weight:700;font-family:var(--font)}
+.mini-stat-label{font-size:10px;color:var(--text2);margin-top:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.progress-bar{height:8px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:999px}
+
+.spinning{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <h2>EduVoice</h2>
+      <p>AI Complaint Portal</p>
+    </div>
+    <div class="nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('submit',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Complaint
+      </div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" onclick="showPage('complaints',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        All Complaints
+        <span class="badge" id="pendingCount">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('analytics',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">AK</div>
+        <div class="user-info">
+          <p>Arun Kumar</p>
+          <span>Student · CS Dept</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <div class="topbar">
+      <h3 id="pageTitle">Dashboard</h3>
+      <button class="topbar-btn" onclick="showPage('submit',document.querySelector('.nav-item:nth-child(3)'))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Complaint
+      </button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Complaints</div>
+            <div class="stat-val" id="s-total">24</div>
+            <span class="stat-badge up">↑ 12% this month</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Open / Urgent</div>
+            <div class="stat-val" style="color:#f87171" id="s-open">7</div>
+            <span class="stat-badge down">3 high priority</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-val" style="color:#fbbf24" id="s-prog">10</div>
+            <span class="stat-badge up">↑ 2 new today</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Resolved</div>
+            <div class="stat-val" style="color:#34d399" id="s-res">7</div>
+            <span class="stat-badge up">Avg 3.2 days</span>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Complaints</span>
+              <button class="card-action" onclick="showPage('complaints',document.querySelectorAll('.nav-item')[2])">View all</button>
+            </div>
+            <div id="recentList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">By Category</span>
+            </div>
+            <div class="bar-chart" id="barChart"></div>
+            <div style="margin-top:14px">
+              <div class="card-title" style="font-size:12px;margin-bottom:10px">Priority Distribution</div>
+              <div class="priority-list" id="priorityList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">AI Insights & Recommendations</span>
+            <span style="font-size:10px;color:var(--accent2);background:rgba(59,130,246,0.12);padding:2px 8px;border-radius:999px">Powered by Claude</span>
+          </div>
+          <div id="aiInsights" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- SUBMIT PAGE -->
+      <div class="page" id="page-submit">
+        <div class="card" style="max-width:680px">
+          <div class="card-header">
+            <span class="card-title">Submit a New Complaint</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" id="f-name" placeholder="Full name" value="Arun Kumar">
+            </div>
+            <div class="form-group">
+              <label>Student ID</label>
+              <input type="text" id="f-id" placeholder="e.g. CS22B001" value="CS22B001">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="f-cat">
+                <option value="">Select category</option>
+                <option>Academic</option>
+                <option>Infrastructure</option>
+                <option>Administration</option>
+                <option>Faculty</option>
+                <option>Hostel</option>
+                <option>Library</option>
+                <option>Canteen</option>
+                <option>Lab & Equipment</option>
+                <option>Safety & Security</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="f-pri">
+                <option value="">Select priority</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Complaint Title</label>
+              <input type="text" id="f-title" placeholder="Brief description of the issue">
+            </div>
+            <div class="form-group full">
+              <label>Detailed Description</label>
+              <textarea id="f-desc" rows="4" placeholder="Describe the issue in detail — what happened, when, who is affected..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
+            <button class="topbar-btn" onclick="analyzeWithAI()" id="analyzeBtn" style="font-size:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/></svg>
+              Analyze with AI
+            </button>
+            <span style="font-size:11px;color:var(--text3)">AI will classify & suggest priority</span>
+          </div>
+
+          <div class="ai-box" id="aiBox" style="display:none">
+            <div class="ai-box-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/></svg>
+              AI Analysis
+            </div>
+            <div class="ai-analysis" id="aiAnalysisText">Analyzing your complaint...</div>
+            <div class="ai-tags" id="aiTagsArea"></div>
+          </div>
+
+          <button class="btn-submit" onclick="submitComplaint()" id="submitBtn" style="margin-top:14px">Submit Complaint</button>
+        </div>
+      </div>
+
+      <!-- ALL COMPLAINTS PAGE -->
+      <div class="page" id="page-complaints">
+        <div class="card" style="margin-bottom:12px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="text" placeholder="Search complaints..." style="max-width:220px" oninput="filterTable(this.value)">
+            <select style="max-width:140px" onchange="filterStatus(this.value)">
+              <option value="">All Status</option>
+              <option>Open</option>
+              <option>In Progress</option>
+              <option>Resolved</option>
+              <option>Pending</option>
+            </select>
+            <select style="max-width:140px" onchange="filterCat(this.value)">
+              <option value="">All Categories</option>
+              <option>Academic</option>
+              <option>Infrastructure</option>
+              <option>Administration</option>
+              <option>Faculty</option>
+              <option>Hostel</option>
+              <option>Lab & Equipment</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="complaintsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaintsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="grid3" id="analyticsStats"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Resolution Rate by Category</span></div>
+            <div id="resolutionChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Monthly Trend</span></div>
+            <div id="trendChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">AI Pattern Analysis</span>
+            <span style="font-size:10px;color:var(--accent2);background:rgba(59,130,246,0.12);padding:2px 8px;border-radius:999px">Deep Analysis</span>
+          </div>
+          <div id="patternAnalysis" style="font-size:13px;color:var(--text2);line-height:1.8">Click below to run AI pattern analysis on complaint data.</div>
+          <button class="topbar-btn primary" onclick="runPatternAnalysis()" style="margin-top:12px;font-size:12px" id="patternBtn">
+            Run AI Analysis ↗
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Complaint Details</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toastMsg">Complaint submitted successfully!</span>
+</div>
+
+<script>
+const complaints=[
+  {id:'CMP-001',title:'Projector not working in Room 204',cat:'Infrastructure',pri:'High',status:'Open',date:'2025-04-16',student:'Arun Kumar',desc:'The projector in lecture hall 204 has been non-functional for the past two weeks. Multiple faculty members have complained but no action taken.',ai_cat:'Equipment Failure',ai_summary:'Repeated infrastructure issue affecting teaching quality. Escalation recommended.'},
+  {id:'CMP-002',title:'Lab computers running outdated OS',cat:'Lab & Equipment',pri:'Medium',status:'In Progress',date:'2025-04-15',student:'Priya S',desc:'Computer lab 3 still has Windows 7 installed. Security risk and software incompatibility.',ai_cat:'Security Risk',ai_summary:'Critical security and compatibility concern in teaching environment.'},
+  {id:'CMP-003',title:'Attendance portal showing wrong data',cat:'Academic',pri:'Critical',status:'Open',date:'2025-04-14',student:'Rohith M',desc:'My attendance shows 65% but I have attended all classes. This affects my eligibility for exams.',ai_cat:'Data Error',ai_summary:'Urgent: Incorrect attendance data could impact exam eligibility. Immediate review needed.'},
+  {id:'CMP-004',title:'Hostel water supply disruption',cat:'Hostel',pri:'High',status:'Resolved',date:'2025-04-12',student:'Meena K',desc:'No water supply for 3 days in Block C.',ai_cat:'Basic Amenities',ai_summary:'Resolved. Essential service disruption requiring maintenance follow-up.'},
+  {id:'CMP-005',title:'Library books not returned on time',cat:'Library',pri:'Low',status:'Resolved',date:'2025-04-10',student:'Vijay R',desc:'Students keeping reserved books beyond permitted duration.',ai_cat:'Policy Violation',ai_summary:'Process improvement suggestion for library management system.'},
+  {id:'CMP-006',title:'Canteen food quality declining',cat:'Canteen',pri:'Medium',status:'Pending',date:'2025-04-09',student:'Divya N',desc:'Food served in afternoon is cold and quality has dropped significantly.',ai_cat:'Quality Issue',ai_summary:'Recurring hygiene and quality concern. Third-party audit recommended.'},
+  {id:'CMP-007',title:'Faculty not conducting tutorials',cat:'Faculty',pri:'High',status:'In Progress',date:'2025-04-08',student:'Karthik P',desc:'Data Structures tutorial sessions not conducted for 3 weeks.',ai_cat:'Academic Negligence',ai_summary:'Pattern suggests systemic issue with tutorial scheduling. Department review needed.'},
+  {id:'CMP-008',title:'WiFi dead zone in library block',cat:'Infrastructure',pri:'Medium',status:'In Progress',date:'2025-04-07',student:'Ananya T',desc:'No WiFi coverage in most of the library reading area.',ai_cat:'Connectivity Issue',ai_summary:'Infrastructure gap impacting student study time. Network audit advised.'},
+];
+
+let filteredComplaints=[...complaints];
+let currentFilter={search:'',status:'',cat:''};
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',submit:'Submit New Complaint',complaints:'All Complaints',analytics:'Analytics'};
+  document.getElementById('pageTitle').textContent=titles[id]||id;
+  if(id==='complaints')renderTable();
+  if(id==='analytics')renderAnalytics();
+}
+
+function renderDashboard(){
+  const recent=complaints.slice(0,5);
+  document.getElementById('recentList').innerHTML=recent.map(c=>`
+    <div class="complaint-item" onclick="openDetail('${c.id}')">
+      <div class="ci-dot dot-${statusKey(c.status)}"></div>
+      <div class="ci-body">
+        <div class="ci-title">${c.title}</div>
+        <div class="ci-meta">${c.cat} · ${c.date}</div>
+      </div>
+      <span class="ci-badge status-${statusKey(c.status)}">${c.status}</span>
+    </div>
+  `).join('');
+
+  const cats=['Infrastructure','Academic','Hostel','Faculty','Lab & Equipment','Canteen'];
+  const catCounts=cats.map(c=>({c,n:complaints.filter(x=>x.cat===c).length}));
+  const max=Math.max(...catCounts.map(x=>x.n));
+  const colors=['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4'];
+  document.getElementById('barChart').innerHTML=catCounts.map((x,i)=>`
+    <div class="bar-row">
+      <div class="bar-label">${x.c}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(x.n/max*100)}%;background:${colors[i]}"></div></div>
+      <div class="bar-val">${x.n}</div>
+    </div>
+  `).join('');
+
+  const pris=[{l:'Critical',c:'#ef4444'},{l:'High',c:'#f59e0b'},{l:'Medium',c:'#3b82f6'},{l:'Low',c:'#10b981'}];
+  document.getElementById('priorityList').innerHTML=pris.map(p=>{
+    const n=complaints.filter(x=>x.pri===p.l).length;
+    return`<div class="priority-row"><div class="p-dot" style="background:${p.c}"></div><div class="p-label">${p.l}</div><div class="p-count">${n}</div><div class="p-pct">(${Math.round(n/complaints.length*100)}%)</div></div>`;
+  }).join('');
+
+  document.getElementById('aiInsights').innerHTML=[
+    {icon:'⚠',color:'var(--red)',title:'Pattern Alert',text:'Infrastructure complaints have increased 40% this month. Projector & WiFi issues are top recurring themes.'},
+    {icon:'⏱',color:'var(--gold)',title:'Resolution Bottleneck',text:'Faculty-related complaints take avg 6.2 days to resolve — 2× longer than other categories.'},
+    {icon:'✓',color:'var(--green)',title:'Quick Win',text:'Hostel complaints have 100% resolution rate. Replicate this process for canteen & library issues.'},
+  ].map(x=>`
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:12px">
+      <div style="font-size:18px;margin-bottom:6px">${x.icon}</div>
+      <div style="font-size:12px;font-weight:600;color:${x.color};margin-bottom:4px;font-family:var(--font)">${x.title}</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.5">${x.text}</div>
+    </div>
+  `).join('');
+}
+
+function statusKey(s){
+  if(s==='Open')return'open';
+  if(s==='In Progress')return'progress';
+  if(s==='Resolved')return'resolved';
+  return'pending';
+}
+
+function renderTable(){
+  applyFilter();
+  document.getElementById('complaintsBody').innerHTML=filteredComplaints.map(c=>`
+    <tr>
+      <td class="id-cell">${c.id}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+      <td>${c.cat}</td>
+      <td><span style="font-size:10px;padding:2px 7px;border-radius:999px;background:${priColor(c.pri)}20;color:${priColor(c.pri)};font-weight:600">${c.pri}</span></td>
+      <td><span class="ci-badge status-${statusKey(c.status)}">${c.status}</span></td>
+      <td>${c.date}</td>
+      <td style="display:flex;gap:5px">
+        <button class="action-btn blue" onclick="openDetail('${c.id}')">View</button>
+        <button class="action-btn" onclick="resolveItem('${c.id}')">Resolve</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function priColor(p){return{Critical:'#ef4444',High:'#f59e0b',Medium:'#3b82f6',Low:'#10b981'}[p]||'#94a3b8'}
+
+function filterTable(v){currentFilter.search=v.toLowerCase();applyFilter();document.getElementById('complaintsBody').innerHTML=filteredComplaints.map(c=>`<tr><td class="id-cell">${c.id}</td><td>${c.title}</td><td>${c.cat}</td><td>${c.pri}</td><td><span class="ci-badge status-${statusKey(c.status)}">${c.status}</span></td><td>${c.date}</td><td style="display:flex;gap:5px"><button class="action-btn blue" onclick="openDetail('${c.id}')">View</button><button class="action-btn" onclick="resolveItem('${c.id}')">Resolve</button></td></tr>`).join('')}
+function filterStatus(v){currentFilter.status=v;renderTable()}
+function filterCat(v){currentFilter.cat=v;renderTable()}
+function applyFilter(){
+  filteredComplaints=complaints.filter(c=>{
+    if(currentFilter.search&&!c.title.toLowerCase().includes(currentFilter.search)&&!c.id.toLowerCase().includes(currentFilter.search))return false;
+    if(currentFilter.status&&c.status!==currentFilter.status)return false;
+    if(currentFilter.cat&&c.cat!==currentFilter.cat)return false;
+    return true;
+  });
+}
+
+function openDetail(id){
+  const c=complaints.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('modalContent').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="detail-field"><label>Complaint ID</label><p style="font-family:monospace">${c.id}</p></div>
+      <div class="detail-field"><label>Status</label><p><span class="ci-badge status-${statusKey(c.status)}">${c.status}</span></p></div>
+      <div class="detail-field"><label>Category</label><p>${c.cat}</p></div>
+      <div class="detail-field"><label>Priority</label><p style="color:${priColor(c.pri)};font-weight:600">${c.pri}</p></div>
+      <div class="detail-field"><label>Student</label><p>${c.student}</p></div>
+      <div class="detail-field"><label>Date</label><p>${c.date}</p></div>
+    </div>
+    <div class="detail-field" style="margin-bottom:12px"><label>Title</label><p style="font-weight:500">${c.title}</p></div>
+    <div class="detail-field" style="margin-bottom:12px"><label>Description</label><p style="font-size:12px;color:var(--text2)">${c.desc}</p></div>
+    <div class="ai-box" style="margin-bottom:14px">
+      <div class="ai-box-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>AI Summary</div>
+      <div style="font-size:12px;color:var(--text2)">${c.ai_summary}</div>
+      <div class="ai-tags"><span class="ai-tag">${c.ai_cat}</span><span class="ai-tag">Auto-classified</span></div>
+    </div>
+    <div class="timeline">
+      <div style="font-size:11px;font-weight:600;font-family:var(--font);margin-bottom:8px;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em">Timeline</div>
+      <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-text">Complaint submitted by ${c.student}</div><div class="tl-time">${c.date} · 09:30 AM</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><div><div class="tl-text">AI analysis completed — classified as ${c.ai_cat}</div><div class="tl-time">${c.date} · 09:31 AM</div></div></div>
+      ${c.status!=='Open'?`<div class="tl-item"><div class="tl-dot" style="background:var(--gold)"></div><div><div class="tl-text">Forwarded to department head</div><div class="tl-time">${c.date} · 02:00 PM</div></div></div>`:''}
+      ${c.status==='Resolved'?`<div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div><div class="tl-text">Issue resolved and closed</div><div class="tl-time">2025-04-13 · 11:00 AM</div></div></div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="action-btn blue" style="flex:1;padding:8px" onclick="resolveItem('${c.id}');closeModal()">Mark Resolved</button>
+      <button class="action-btn" style="flex:1;padding:8px" onclick="closeModal()">Close</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeModal(){document.getElementById('detailModal').classList.remove('open')}
+
+function resolveItem(id){
+  const c=complaints.find(x=>x.id===id);
+  if(c&&c.status!=='Resolved'){c.status='Resolved';renderTable();updateStats();showToast('Complaint '+id+' marked as resolved')}
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=complaints.length;
+  document.getElementById('s-open').textContent=complaints.filter(x=>x.status==='Open').length;
+  document.getElementById('s-prog').textContent=complaints.filter(x=>x.status==='In Progress').length;
+  document.getElementById('s-res').textContent=complaints.filter(x=>x.status==='Resolved').length;
+  document.getElementById('pendingCount').textContent=complaints.filter(x=>x.status==='Open'||x.status==='Pending').length;
+}
+
+async function analyzeWithAI(){
+  const title=document.getElementById('f-title').value;
+  const desc=document.getElementById('f-desc').value;
+  const cat=document.getElementById('f-cat').value;
+  if(!title&&!desc){showToast('Please fill in title and description first');return}
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;
+  btn.innerHTML='<svg class="spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0"/></svg> Analyzing...';
+  document.getElementById('aiBox').style.display='block';
+  document.getElementById('aiAnalysisText').textContent='Analyzing your complaint with AI...';
+  document.getElementById('aiTagsArea').innerHTML='';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are an AI assistant for a college complaint management system. Analyze student complaints and return ONLY a JSON object with these fields: summary (2-sentence analysis), suggested_priority (Low/Medium/High/Critical), suggested_category (pick best: Academic/Infrastructure/Administration/Faculty/Hostel/Library/Canteen/Lab & Equipment/Safety & Security), tags (array of 3-5 relevant keyword strings), escalation_needed (boolean), recommended_action (1 sentence). Return ONLY valid JSON, no markdown.',
+        messages:[{role:'user',content:`Complaint Title: ${title||'(not provided)'}\nCategory selected: ${cat||'(not selected)'}\nDescription: ${desc||'(not provided)'}`}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    let parsed;
+    try{parsed=JSON.parse(text.replace(/```json|```/g,'').trim())}catch(e){parsed=null}
+    if(parsed){
+      document.getElementById('aiAnalysisText').innerHTML=`<strong style="color:var(--text)">Summary:</strong> ${parsed.summary}<br><br><strong style="color:var(--text)">Recommended Action:</strong> ${parsed.recommended_action}${parsed.escalation_needed?'<br><br><span style="color:#f87171;font-weight:500">⚠ Escalation recommended</span>':''}`;
+      document.getElementById('aiTagsArea').innerHTML=[
+        ...parsed.tags.map(t=>`<span class="ai-tag">${t}</span>`),
+        `<span class="ai-tag" style="background:rgba(16,185,129,0.12);color:#34d399;border-color:rgba(16,185,129,0.2)">Priority: ${parsed.suggested_priority}</span>`,
+        `<span class="ai-tag" style="background:rgba(139,92,246,0.12);color:#a78bfa;border-color:rgba(139,92,246,0.2)">${parsed.suggested_category}</span>`
+      ].join('');
+      if(parsed.suggested_priority&&!document.getElementById('f-pri').value)document.getElementById('f-pri').value=parsed.suggested_priority;
+      if(parsed.suggested_category&&!document.getElementById('f-cat').value)document.getElementById('f-cat').value=parsed.suggested_category;
+    }else{
+      document.getElementById('aiAnalysisText').textContent=text.slice(0,400);
+    }
+  }catch(e){
+    document.getElementById('aiAnalysisText').textContent='AI analysis unavailable. Please fill in the form details manually.';
+  }
+  btn.disabled=false;
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/></svg> Analyze with AI';
+}
+
+function submitComplaint(){
+  const name=document.getElementById('f-name').value;
+  const title=document.getElementById('f-title').value;
+  const cat=document.getElementById('f-cat').value;
+  const pri=document.getElementById('f-pri').value;
+  const desc=document.getElementById('f-desc').value;
+  if(!title||!cat||!pri||!desc){showToast('Please fill in all required fields');return}
+  const newId='CMP-00'+(complaints.length+1);
+  complaints.unshift({id:newId,title,cat,pri,status:'Open',date:new Date().toISOString().slice(0,10),student:name||'Student',desc,ai_cat:cat,ai_summary:'Newly submitted complaint awaiting AI analysis.'});
+  updateStats();
+  document.getElementById('f-title').value='';
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-pri').value='';
+  document.getElementById('aiBox').style.display='none';
+  showToast('Complaint '+newId+' submitted successfully!');
+  showPage('complaints',document.querySelectorAll('.nav-item')[2]);
+}
+
+function renderAnalytics(){
+  const total=complaints.length;
+  const resolved=complaints.filter(x=>x.status==='Resolved').length;
+  const open=complaints.filter(x=>x.status==='Open').length;
+  const criHigh=complaints.filter(x=>x.pri==='Critical'||x.pri==='High').length;
+  document.getElementById('analyticsStats').innerHTML=[
+    {label:'Resolution Rate',val:Math.round(resolved/total*100)+'%',color:'#34d399'},
+    {label:'Open Complaints',val:open,color:'#f87171'},
+    {label:'High/Critical',val:criHigh,color:'#f59e0b'},
+  ].map(x=>`<div class="mini-stat"><div class="mini-stat-val" style="color:${x.color}">${x.val}</div><div class="mini-stat-label">${x.label}</div></div>`).join('');
+
+  const cats=['Infrastructure','Academic','Faculty','Hostel','Lab & Equipment','Canteen'];
+  const colors=['#3b82f6','#8b5cf6','#f59e0b','#10b981','#ef4444','#06b6d4'];
+  document.getElementById('resolutionChart').innerHTML=cats.map((c,i)=>{
+    const total=complaints.filter(x=>x.cat===c).length||1;
+    const res=complaints.filter(x=>x.cat===c&&x.status==='Resolved').length;
+    const pct=Math.round(res/total*100);
+    return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text)">${c}</span><span style="color:var(--text2)">${res}/${total} (${pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${colors[i]}"></div></div></div>`;
+  }).join('');
+
+  const months=['Nov','Dec','Jan','Feb','Mar','Apr'];
+  const vals=[4,6,5,8,9,24];
+  const maxV=Math.max(...vals);
+  document.getElementById('trendChart').innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px;height:100px;margin-top:8px">${months.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-size:10px;color:var(--text2)">${vals[i]}</div><div style="width:100%;background:${i===5?'var(--accent)':'rgba(59,130,246,0.25)'};border-radius:4px 4px 0 0;height:${Math.round(vals[i]/maxV*80)}px"></div><div style="font-size:10px;color:var(--text3)">${m}</div></div>`).join('')}</div>`;
+}
+
+async function runPatternAnalysis(){
+  const btn=document.getElementById('patternBtn');
+  btn.disabled=true;btn.textContent='Analyzing...';
+  const summary=complaints.map(c=>`${c.id}: ${c.cat} - ${c.title} [${c.status}][${c.pri}]`).join('\n');
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are an analyst for a college complaint system. Analyze complaint data and provide 3-4 concise actionable insights about patterns, bottlenecks, and recommendations. Format as plain paragraph text with clear numbered points. Be specific and practical.',
+        messages:[{role:'user',content:`Analyze these ${complaints.length} college complaints and identify patterns, recurring issues, and recommendations:\n\n${summary}`}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    document.getElementById('patternAnalysis').innerHTML=`<div style="white-space:pre-line;line-height:1.8">${text}</div>`;
+  }catch(e){
+    document.getElementById('patternAnalysis').textContent='Pattern analysis unavailable. Ensure API access is configured.';
+  }
+  btn.disabled=false;btn.textContent='Run AI Analysis ↗';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+renderDashboard();
+updateStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVoice · Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f1a;--bg2:#0f1829;--bg3:#162035;
+  --blue:#4f8ef7;--blue2:#7ab3ff;--blue3:#c5dbff;
+  --green:#22d3a5;--red:#ff5c6a;--gold:#f5c842;
+  --text:#e8f0ff;--text2:#8fa3c8;--text3:#506080;
+  --border:rgba(79,142,247,0.15);--border2:rgba(79,142,247,0.3);
+  --card:rgba(255,255,255,0.03);--r:14px;--r2:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Satoshi',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Clash Display',sans-serif;font-weight:600}
+
+/* ── Animated background grid ── */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:50px 50px;opacity:0.4;pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1}
+
+/* ── Login Screen ── */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:40px;width:100%;max-width:420px;position:relative;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(79,142,247,0.15),transparent 70%);pointer-events:none}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.logo-icon{width:44px;height:44px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:22px;height:22px;fill:white}
+.login-logo h2{font-size:20px;color:var(--text)}
+.login-logo span{font-size:12px;color:var(--text2);display:block;font-weight:400}
+.login-title{font-size:26px;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.form-group{margin-bottom:16px}
+label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:6px}
+input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-size:14px;font-family:'Satoshi',sans-serif;outline:none;transition:border-color 0.2s}
+input:focus{border-color:var(--blue)}
+.btn{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:var(--r2);font-size:14px;font-weight:600;cursor:pointer;font-family:'Clash Display',sans-serif;letter-spacing:0.04em;transition:all 0.2s;margin-top:4px}
+.btn:hover{background:var(--blue2);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--blue2);margin-top:8px}
+.btn-outline:hover{background:rgba(79,142,247,0.08)}
+.err-msg{color:var(--red);font-size:12px;margin-top:8px;display:none;padding:8px 12px;background:rgba(255,92,106,0.08);border-radius:8px;border:1px solid rgba(255,92,106,0.2)}
+.err-msg.show{display:block}
+.divider{text-align:center;color:var(--text3);font-size:11px;margin:16px 0;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.divider::before{left:0}.divider::after{right:0}
+.creds-hint{background:rgba(79,142,247,0.06);border:1px solid var(--border);border-radius:var(--r2);padding:12px;margin-top:16px;font-size:11px;color:var(--text2)}
+.creds-hint strong{color:var(--blue2)}
+
+/* ── App Shell ── */
+#appScreen{display:none;min-height:100vh;flex-direction:column}
+.topnav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:56px;gap:16px;position:sticky;top:0;z-index:50}
+.topnav-brand{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600;color:var(--blue2);margin-right:auto}
+.topnav-brand span{font-size:11px;color:var(--text3);font-family:'Satoshi',sans-serif;font-weight:400;display:block;line-height:1}
+.nav-tab{padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:'Satoshi',sans-serif;transition:all 0.15s}
+.nav-tab:hover{color:var(--text);background:var(--card)}
+.nav-tab.active{color:var(--blue2);background:rgba(79,142,247,0.1)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:999px;font-size:12px}
+.user-pill .dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.logout-btn{padding:6px 12px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:12px;cursor:pointer;font-family:'Satoshi',sans-serif}
+.logout-btn:hover{color:var(--red);border-color:var(--red)}
+
+.app-content{flex:1;padding:24px;max-width:900px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+
+/* ── Dashboard Stats ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--blue)}
+.stat-n{font-size:28px;font-weight:700;font-family:'Clash Display',sans-serif}
+.stat-l{font-size:11px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:0.07em}
+
+/* ── Cards ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600}
+.section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;font-weight:500}
+
+/* ── Complaint Form ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-size:14px;font-family:'Satoshi',sans-serif;outline:none;transition:border-color 0.2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238fa3c8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:var(--blue)}
+select option{background:#162035}
+textarea{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-size:14px;font-family:'Satoshi',sans-serif;outline:none;resize:vertical;min-height:100px;transition:border-color 0.2s}
+textarea:focus{border-color:var(--blue)}
+.anon-toggle{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(79,142,247,0.05);border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;font-size:13px;color:var(--text2)}
+.anon-toggle input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+.anon-toggle strong{color:var(--text)}
+
+/* ── AI Box ── */
+.ai-box{background:rgba(79,142,247,0.05);border:1px solid rgba(79,142,247,0.25);border-radius:var(--r2);padding:14px;margin-top:12px;display:none}
+.ai-box.show{display:block}
+.ai-head{font-size:12px;font-weight:600;color:var(--blue2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-text{font-size:12px;color:var(--text2);line-height:1.6}
+.ai-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ai-tag{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(79,142,247,0.12);color:var(--blue3);border:1px solid rgba(79,142,247,0.2)}
+.btn-ai{padding:8px 16px;background:rgba(79,142,247,0.1);border:1px solid var(--border2);border-radius:8px;color:var(--blue2);font-size:12px;cursor:pointer;font-family:'Satoshi',sans-serif;margin-top:10px;transition:all 0.15s}
+.btn-ai:hover{background:rgba(79,142,247,0.2)}
+.btn-ai:disabled{opacity:0.5;cursor:not-allowed}
+
+/* ── Complaint List ── */
+.complaint-row{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;display:flex;align-items:flex-start;gap:12px}
+.complaint-row:hover{border-color:var(--border2);background:rgba(79,142,247,0.04)}
+.cr-num{font-size:10px;font-family:monospace;color:var(--text3);margin-bottom:4px}
+.cr-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.cr-meta{font-size:11px;color:var(--text2)}
+.cr-right{margin-left:auto;text-align:right;flex-shrink:0}
+.badge{font-size:10px;padding:3px 9px;border-radius:999px;font-weight:500;display:inline-block}
+.b-submitted{background:rgba(245,200,66,0.12);color:#f5c842}
+.b-review{background:rgba(79,142,247,0.12);color:var(--blue2)}
+.b-progress{background:rgba(245,158,11,0.12);color:#fbbf24}
+.b-resolved{background:rgba(34,211,165,0.12);color:var(--green)}
+.b-rejected{background:rgba(255,92,106,0.12);color:var(--red)}
+.b-closed{background:rgba(100,100,130,0.15);color:#6b7fa3}
+.b-low{background:rgba(100,150,100,0.12);color:#6bd6a0}
+.b-medium{background:rgba(79,142,247,0.12);color:var(--blue2)}
+.b-high{background:rgba(245,158,11,0.12);color:#fbbf24}
+.b-critical{background:rgba(255,92,106,0.12);color:var(--red)}
+
+/* ── Empty State ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty svg{width:48px;height:48px;margin-bottom:12px;opacity:0.4}
+.empty p{font-size:13px;color:var(--text2)}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:24px;width:100%;max-width:580px;max-height:85vh;overflow-y:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-close{background:transparent;border:none;color:var(--text2);cursor:pointer;font-size:22px;line-height:1}
+.modal-close:hover{color:var(--text)}
+.df{margin-bottom:12px}
+.df label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);display:block;margin-bottom:3px}
+.df p{font-size:13px;color:var(--text)}
+.tl{margin-top:16px}
+.tl-item{display:flex;gap:12px;padding:10px 0;border-left:1px solid var(--border);padding-left:16px;position:relative;margin-left:6px}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);position:absolute;left:-5.5px;top:14px;border:2px solid var(--bg2)}
+.tl-t{font-size:12px;color:var(--text2)}.tl-d{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--green);border-radius:12px;padding:12px 18px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── Spinner ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 0.8s linear infinite;display:inline-block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page.active{animation:fadeIn 0.25s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ════════════════════════════════ LOGIN ════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><h2>EduVoice</h2><span>Student Complaint Portal</span></div>
+    </div>
+    <h1 class="login-title">Welcome back</h1>
+    <p class="login-sub">Sign in with your college student credentials</p>
+    <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@student.edu" value="arun@student.edu"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Your password" value="student123"></div>
+    <div id="loginErr" class="err-msg"></div>
+    <button class="btn" onclick="doLogin()">Sign In to Portal</button>
+    <div class="divider">or</div>
+    <button class="btn btn-outline" onclick="showRegister()">Create New Account</button>
+    <div class="creds-hint">
+      <strong>Demo credentials:</strong><br>
+      arun@student.edu / student123<br>
+      priya@student.edu / student123
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ REGISTER ════════════════════════════ -->
+<div id="registerScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><h2>EduVoice</h2><span>Student Registration</span></div>
+    </div>
+    <h1 class="login-title" style="font-size:22px">Create Account</h1>
+    <p class="login-sub">Register with your college student ID</p>
+    <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Your full name"></div>
+    <div class="form-group"><label>Student ID</label><input type="text" id="regSID" placeholder="e.g. CS22B001"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@student.edu"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters"></div>
+    <div id="regErr" class="err-msg"></div>
+    <button class="btn" onclick="doRegister()">Create Account</button>
+    <button class="btn btn-outline" onclick="showLogin()">Back to Login</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ APP ════════════════════════════════ -->
+<div id="appScreen">
+  <nav class="topnav">
+    <div class="topnav-brand">EduVoice <span id="navUser">Student Portal</span></div>
+    <button class="nav-tab active" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showTab('submit',this)">New Complaint</button>
+    <button class="nav-tab" onclick="showTab('mycomplaints',this)">My Complaints</button>
+    <div class="user-pill"><div class="dot"></div><span id="navName">Student</span></div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="app-content">
+    <!-- DASHBOARD -->
+    <div class="page active" id="tab-dashboard">
+      <div class="stats-row" id="statsRow"></div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Recent Activity</span></div>
+        <div id="recentActivity"></div>
+      </div>
+      <div class="card" style="background:rgba(79,142,247,0.04);border-color:rgba(79,142,247,0.2)">
+        <div class="card-head"><span class="card-title" style="color:var(--blue2)">🔒 Privacy Notice</span></div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">Your identity is <strong style="color:var(--text)">never shared with departments</strong>. Departments only see your complaint content — not your name, email, or student ID. Admin has access only for escalation and oversight purposes.</p>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="page" id="tab-submit">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Submit New Complaint</span></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Category</label>
+            <select id="fCat">
+              <option value="">Select category</option>
+              <option>Academic</option><option>Infrastructure</option><option>Administration</option>
+              <option>Faculty</option><option>Hostel</option><option>Library</option>
+              <option>Lab & Equipment</option><option>Safety & Security</option>
+              <option>Fee & Finance</option><option>Food & Canteen</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Priority</label>
+            <select id="fPri"><option value="">Select priority</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select>
+          </div>
+          <div class="form-group full"><label>Complaint Title</label><input type="text" id="fTitle" placeholder="Brief summary of the issue"></div>
+          <div class="form-group full"><label>Detailed Description</label><textarea id="fDesc" placeholder="Describe the issue — what happened, when, impact, what you expect..."></textarea></div>
+        </div>
+        <label class="anon-toggle" style="margin-top:10px"><input type="checkbox" id="fAnon"> <div><strong>Submit Anonymously</strong><div style="font-size:11px;font-weight:400;margin-top:1px">Your identity will be hidden even from the admin.</div></div></label>
+        <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn-ai" onclick="analyzeAI()" id="aiBtn">✨ Analyze with AI</button>
+          <span style="font-size:11px;color:var(--text3)">AI auto-classifies and suggests priority</span>
+        </div>
+        <div class="ai-box" id="aiBox">
+          <div class="ai-head">✨ AI Analysis</div>
+          <div class="ai-text" id="aiText">Analyzing...</div>
+          <div class="ai-tags" id="aiTags"></div>
+        </div>
+        <button class="btn" style="margin-top:16px" onclick="submitComplaint()">Submit Complaint</button>
+      </div>
+    </div>
+
+    <!-- MY COMPLAINTS -->
+    <div class="page" id="tab-mycomplaints">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">My Complaints</span>
+          <button class="btn-ai" onclick="loadMyComplaints()">↺ Refresh</button>
+        </div>
+        <div id="myComplaintsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h3 style="font-size:15px">Complaint Details</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let token = localStorage.getItem('sv_token');
+let currentUser = JSON.parse(localStorage.getItem('sv_user') || 'null');
+let aiResult = null;
+
+// ── Init ─────────────────────────────────────────────────────────
+if (token && currentUser && currentUser.role === 'student') {
+  showApp();
+} else {
+  token = null; currentUser = null;
+}
+
+// ── Auth ─────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  if (!email || !pass) { showErr(err, 'Please enter email and password.'); return; }
+  try {
+    const res = await fetch(`${API}/auth/login`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass, role: 'student' }) });
+    const data = await res.json();
+    if (!res.ok) { showErr(err, data.error); return; }
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('sv_token', token);
+    localStorage.setItem('sv_user', JSON.stringify(currentUser));
+    showApp();
+  } catch(e) {
+    // Demo mode (no backend)
+    if (email === 'arun@student.edu' && pass === 'student123') {
+      token = 'demo_token';
+      currentUser = { id: 6, name: 'Arun Kumar', email, role: 'student', student_id: 'CS22B001' };
+      localStorage.setItem('sv_token', token);
+      localStorage.setItem('sv_user', JSON.stringify(currentUser));
+      showApp();
+    } else if (email === 'priya@student.edu' && pass === 'student123') {
+      token = 'demo_token';
+      currentUser = { id: 7, name: 'Priya Sharma', email, role: 'student', student_id: 'EC22B042' };
+      localStorage.setItem('sv_token', token);
+      localStorage.setItem('sv_user', JSON.stringify(currentUser));
+      showApp();
+    } else { showErr(err, 'Backend not running. Use demo: arun@student.edu / student123'); }
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value;
+  const sid = document.getElementById('regSID').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  const err = document.getElementById('regErr');
+  if (!name || !sid || !email || !pass) { showErr(err, 'All fields required.'); return; }
+  try {
+    const res = await fetch(`${API}/auth/register`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name, student_id: sid, email, password: pass }) });
+    const data = await res.json();
+    if (!res.ok) { showErr(err, data.error); return; }
+    showToast('Account created! Please login.');
+    showLogin();
+  } catch(e) { showErr(err, 'Backend not running. Using demo mode.'); }
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'flex';
+  document.getElementById('appScreen').style.flexDirection = 'column';
+  document.getElementById('navName').textContent = currentUser?.name || 'Student';
+  document.getElementById('navUser').textContent = currentUser?.student_id || '';
+  loadDashboard();
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('sv_token'); localStorage.removeItem('sv_user');
+  location.reload();
+}
+
+function showLogin() { document.getElementById('registerScreen').style.display = 'none'; document.getElementById('loginScreen').style.display = 'flex'; }
+function showRegister() { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('registerScreen').style.display = 'flex'; }
+
+// ── Navigation ─────────────────────────────────────────────────────
+function showTab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  if (id === 'mycomplaints') loadMyComplaints();
+  if (id === 'dashboard') loadDashboard();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res = await apiFetch('/student/dashboard');
+    const { stats } = await res.json();
+    document.getElementById('statsRow').innerHTML = [
+      { n: stats.total, l: 'Total', c: 'var(--blue2)' },
+      { n: stats.in_progress, l: 'In Progress', c: '#fbbf24' },
+      { n: stats.resolved, l: 'Resolved', c: 'var(--green)' },
+    ].map(s => `<div class="stat"><div class="stat-n" style="color:${s.c}">${s.n}</div><div class="stat-l">${s.l}</div></div>`).join('');
+  } catch(e) {
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat"><div class="stat-n" style="color:var(--blue2)">3</div><div class="stat-l">Total</div></div>
+      <div class="stat"><div class="stat-n" style="color:#fbbf24">1</div><div class="stat-l">In Progress</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--green)">1</div><div class="stat-l">Resolved</div></div>`;
+  }
+  loadRecentActivity();
+}
+
+async function loadRecentActivity() {
+  const act = document.getElementById('recentActivity');
+  try {
+    const res = await apiFetch('/student/complaints');
+    const complaints = await res.json();
+    if (!complaints.length) { act.innerHTML = emptyState('No complaints yet'); return; }
+    act.innerHTML = complaints.slice(0, 4).map(c => complaintRow(c)).join('');
+  } catch(e) {
+    act.innerHTML = demoComplaints().slice(0, 3).map(c => complaintRow(c)).join('');
+  }
+}
+
+// ── My Complaints ──────────────────────────────────────────────────
+async function loadMyComplaints() {
+  const list = document.getElementById('myComplaintsList');
+  list.innerHTML = '<div style="color:var(--text2);font-size:13px;padding:20px 0">Loading...</div>';
+  try {
+    const res = await apiFetch('/student/complaints');
+    const complaints = await res.json();
+    if (!complaints.length) { list.innerHTML = emptyState('You have not submitted any complaints yet.'); return; }
+    list.innerHTML = complaints.map(c => complaintRow(c)).join('');
+  } catch(e) {
+    list.innerHTML = demoComplaints().map(c => complaintRow(c)).join('');
+  }
+}
+
+function complaintRow(c) {
+  const statusClass = { 'Submitted': 'b-submitted', 'Under Review': 'b-review', 'In Progress': 'b-progress', 'Resolved': 'b-resolved', 'Rejected': 'b-rejected', 'Closed': 'b-closed' }[c.status] || 'b-submitted';
+  const priClass = { 'Low': 'b-low', 'Medium': 'b-medium', 'High': 'b-high', 'Critical': 'b-critical' }[c.priority] || 'b-medium';
+  return `<div class="complaint-row" onclick="openDetail(${c.id})">
+    <div style="flex:1;min-width:0">
+      <div class="cr-num">${c.complaint_no}</div>
+      <div class="cr-title">${c.title}</div>
+      <div class="cr-meta">${c.category} · ${c.created_at?.slice(0, 10) || c.date}</div>
+    </div>
+    <div class="cr-right">
+      <span class="badge ${statusClass}">${c.status}</span><br>
+      <span class="badge ${priClass}" style="margin-top:4px">${c.priority}</span>
+    </div>
+  </div>`;
+}
+
+// ── Submit Complaint ───────────────────────────────────────────────
+async function submitComplaint() {
+  const title = document.getElementById('fTitle').value;
+  const desc = document.getElementById('fDesc').value;
+  const cat = document.getElementById('fCat').value;
+  const pri = document.getElementById('fPri').value;
+  const anon = document.getElementById('fAnon').checked;
+  if (!title || !desc || !cat) { showToast('Please fill title, category and description.'); return; }
+  const body = { title, description: desc, category: cat, priority: pri || 'Medium', is_anonymous: anon };
+  if (aiResult) { body.ai_summary = aiResult.summary; body.ai_category = aiResult.suggested_category; body.ai_tags = aiResult.tags; body.ai_priority = aiResult.suggested_priority; }
+  try {
+    const res = await apiFetch('/student/complaints', 'POST', body);
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error); return; }
+    showToast('✅ Complaint ' + data.complaint_no + ' submitted!');
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fCat').value = '';
+    document.getElementById('fPri').value = '';
+    document.getElementById('fAnon').checked = false;
+    document.getElementById('aiBox').classList.remove('show');
+    aiResult = null;
+    showTab('mycomplaints', document.querySelectorAll('.nav-tab')[2]);
+  } catch(e) {
+    showToast('✅ Complaint submitted! (demo mode — connect backend to persist)');
+    showTab('mycomplaints', document.querySelectorAll('.nav-tab')[2]);
+  }
+}
+
+// ── AI Analyze ─────────────────────────────────────────────────────
+async function analyzeAI() {
+  const title = document.getElementById('fTitle').value;
+  const desc = document.getElementById('fDesc').value;
+  if (!title && !desc) { showToast('Enter title and description first.'); return; }
+  const btn = document.getElementById('aiBtn');
+  btn.disabled = true; btn.textContent = '⏳ Analyzing...';
+  document.getElementById('aiBox').classList.add('show');
+  document.getElementById('aiText').textContent = 'Analyzing your complaint...';
+  document.getElementById('aiTags').innerHTML = '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: 'You are an AI for a college complaint system. Analyze the complaint and return ONLY JSON with: summary (2 sentences), suggested_priority (Low/Medium/High/Critical), suggested_category (Academic/Infrastructure/Administration/Faculty/Hostel/Library/Lab & Equipment/Safety & Security/Fee & Finance/Food & Canteen), tags (array of 4 keywords), escalation_needed (boolean), recommended_action (1 sentence). No markdown.',
+        messages: [{ role: 'user', content: `Title: ${title}\nDescription: ${desc}` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(i => i.text || '').join('');
+    aiResult = JSON.parse(text.replace(/```json|```/g, '').trim());
+    document.getElementById('aiText').innerHTML = `<strong style="color:var(--text)">Summary:</strong> ${aiResult.summary}<br><br><strong style="color:var(--text)">Action:</strong> ${aiResult.recommended_action}${aiResult.escalation_needed ? '<br><br><span style="color:var(--red)">⚠ Escalation recommended</span>' : ''}`;
+    document.getElementById('aiTags').innerHTML = [
+      ...aiResult.tags.map(t => `<span class="ai-tag">${t}</span>`),
+      `<span class="ai-tag" style="background:rgba(34,211,165,0.1);color:var(--green)">Priority: ${aiResult.suggested_priority}</span>`,
+      `<span class="ai-tag" style="background:rgba(245,200,66,0.1);color:var(--gold)">${aiResult.suggested_category}</span>`,
+    ].join('');
+    if (aiResult.suggested_priority && !document.getElementById('fPri').value) document.getElementById('fPri').value = aiResult.suggested_priority;
+    if (aiResult.suggested_category && !document.getElementById('fCat').value) document.getElementById('fCat').value = aiResult.suggested_category;
+  } catch(e) {
+    document.getElementById('aiText').textContent = 'AI unavailable. Fill the form manually.';
+  }
+  btn.disabled = false; btn.textContent = '✨ Analyze with AI';
+}
+
+// ── Detail Modal ───────────────────────────────────────────────────
+async function openDetail(id) {
+  document.getElementById('detailModal').classList.add('open');
+  document.getElementById('modalBody').innerHTML = '<div style="color:var(--text2);padding:20px">Loading...</div>';
+  try {
+    const res = await apiFetch('/student/complaints/' + id);
+    const c = await res.json();
+    const statusClass = { 'Submitted': 'b-submitted', 'Under Review': 'b-review', 'In Progress': 'b-progress', 'Resolved': 'b-resolved', 'Rejected': 'b-rejected' }[c.status] || 'b-submitted';
+    document.getElementById('modalBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div class="df"><label>Complaint No</label><p style="font-family:monospace">${c.complaint_no}</p></div>
+        <div class="df"><label>Status</label><p><span class="badge ${statusClass}">${c.status}</span></p></div>
+        <div class="df"><label>Category</label><p>${c.category}</p></div>
+        <div class="df"><label>Priority</label><p>${c.priority}</p></div>
+        <div class="df"><label>Department</label><p>${c.dept_name || 'Pending Assignment'}</p></div>
+        <div class="df"><label>Date</label><p>${c.created_at?.slice(0, 10)}</p></div>
+      </div>
+      <div class="df"><label>Title</label><p>${c.title}</p></div>
+      <div class="df"><label>Description</label><p style="color:var(--text2);font-size:12px;line-height:1.6">${c.description}</p></div>
+      ${c.resolution ? `<div class="df"><label>Resolution</label><p style="color:var(--green)">${c.resolution}</p></div>` : ''}
+      ${c.department_notes ? `<div class="df"><label>Department Notes</label><p style="color:var(--text2);font-size:12px">${c.department_notes}</p></div>` : ''}
+      <div class="tl">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px">Timeline</div>
+        ${(c.timeline || []).map(t => `<div class="tl-item"><div class="tl-dot"></div><div><div class="tl-t">${t.action}${t.note ? ' — ' + t.note : ''}</div><div class="tl-d">${t.created_at?.slice(0, 16)}</div></div></div>`).join('') || '<div style="color:var(--text3);font-size:12px">No timeline yet.</div>'}
+      </div>`;
+  } catch(e) {
+    const c = demoComplaints().find(x => x.id === id) || demoComplaints()[0];
+    document.getElementById('modalBody').innerHTML = `<div class="df"><label>Complaint No</label><p>${c.complaint_no}</p></div><div class="df"><label>Title</label><p>${c.title}</p></div><div class="df"><label>Status</label><p>${c.status}</p></div><div style="font-size:11px;color:var(--text3);margin-top:12px">Connect backend to see full details.</div>`;
+  }
+}
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+// ── Helpers ────────────────────────────────────────────────────────
+async function apiFetch(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(API + path, opts);
+}
+
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 4000); }
+function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+function emptyState(msg) { return `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p>${msg}</p></div>`; }
+function demoComplaints() { return [
+  { id: 1, complaint_no: 'CMP-2025-001', title: 'Projector not working in Room 204', category: 'Infrastructure', priority: 'High', status: 'Under Review', created_at: '2025-04-16', date: '2025-04-16' },
+  { id: 2, complaint_no: 'CMP-2025-002', title: 'Attendance portal showing wrong data', category: 'Academic', priority: 'Critical', status: 'In Progress', created_at: '2025-04-14', date: '2025-04-14' },
+  { id: 3, complaint_no: 'CMP-2025-003', title: 'Hostel water supply cut', category: 'Hostel', priority: 'High', status: 'Resolved', created_at: '2025-04-12', date: '2025-04-12' },
+]; }
+</script>
+</body>
+</html>
